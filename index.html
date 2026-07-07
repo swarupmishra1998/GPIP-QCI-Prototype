@@ -1,0 +1,2682 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Vanguard Government Performance Portal (GPIP)</title>
+  <!-- Google Fonts & Tailwind Play CDN -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+            display: ['Space Grotesk', 'sans-serif'],
+          },
+          colors: {
+            emerald: {
+              50: '#f0fdfa',
+              100: '#ccfbf1',
+              200: '#99f6e4',
+              300: '#5eead4',
+              400: '#14b8a6', /* Elegant Tech Teal mapping */
+              500: '#0d9488', /* Solid Corporate Teal */
+              600: '#0f766e',
+              700: '#115e59',
+              800: '#134e4a',
+              900: '#204e4a',
+              950: '#042f2e'
+            },
+            indigo: {
+              50: '#f5f7ff',
+              100: '#eef2ff',
+              200: '#e0e7ff',
+              300: '#c7d2fe',
+              400: '#60a5fa', /* Royal Blue 400 */
+              500: '#3b82f6', /* Royal Blue 500 */
+              600: '#2563eb', /* Royal Blue 600 */
+              700: '#1d4ed8',
+              800: '#1e40af',
+              900: '#1e3a8a',
+              950: '#172554'
+            },
+            slate: {
+              50: '#f8fafc',
+              100: '#f1f5f9',
+              200: '#e2e8f0',
+              300: '#cbd5e1',
+              400: '#94a3b8',
+              500: '#64748b',
+              600: '#475569',
+              700: '#334155',
+              800: '#1a2436', /* Polished Slate Steel */
+              900: '#0f172a', /* Premium Corporate Navy */
+              950: '#060a13'  /* Deep Midnight Navy Backdrop */
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    /* Premium McKinsey/Deloitte Styled Elements */
+    .frosted-glass {
+      background: rgba(15, 23, 42, 0.55);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.05);
+    }
+    .frosted-glass-hover:hover {
+      background: rgba(255, 255, 255, 0.08);
+      border-color: rgba(255, 255, 255, 0.12);
+      transform: translateY(-2px);
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    /* Smooth executive page/tab transitions */
+    .tab-pane {
+      animation: tabFadeIn 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    @keyframes tabFadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(4px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    /* Compact Scrollbar Styling */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(255, 255, 255, 0.2);
+    }
+    /* Collapsible Sidebar Styles */
+    .sidebar-collapsed {
+      width: 5rem !important;
+    }
+    .sidebar-collapsed .sidebar-text,
+    .sidebar-collapsed .sidebar-profile-text {
+      display: none !important;
+    }
+    .sidebar-collapsed .sidebar-logo {
+      display: none !important;
+    }
+    .sidebar-collapsed #sidebar-toggle i {
+      transform: rotate(180deg);
+    }
+    /* Executive Print Mode Overrides */
+    @media print {
+      body {
+        background: white !important;
+        color: black !important;
+      }
+      aside, header, #sidebar-toggle, .no-print {
+        display: none !important;
+      }
+      main {
+        padding: 0 !important;
+        background: white !important;
+      }
+      .tab-pane {
+        display: block !important;
+        opacity: 1 !important;
+        transform: none !important;
+      }
+      .frosted-glass {
+        background: white !important;
+        border: 1px solid #ccc !important;
+        box-shadow: none !important;
+      }
+      canvas {
+        max-width: 100% !important;
+        height: auto !important;
+      }
+    }
+  </style>
+  <!-- Chart.js and Lucide Icons CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body class="h-full bg-slate-950 text-slate-100 overflow-hidden font-sans selection:bg-emerald-500 selection:text-slate-950">
+
+  <!-- Ambient background blobs for Frosted Glass accenting -->
+  <div class="fixed inset-0 overflow-hidden pointer-events-none z-0">
+    <div class="absolute top-[-10%] left-[-10%] w-[50%] h-[50%] rounded-full bg-emerald-500/5 blur-[120px]"></div>
+    <div class="absolute bottom-[-10%] right-[-10%] w-[60%] h-[60%] rounded-full bg-indigo-500/5 blur-[150px]"></div>
+    <div class="absolute top-[40%] left-[30%] w-[40%] h-[40%] rounded-full bg-cyan-500/5 blur-[130px]"></div>
+  </div>
+
+  <!-- DOCUMENTATION & SUPPORT DIALOG MODAL -->
+  <div id="help-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm">
+    <div class="w-full max-w-2xl bg-slate-900 border border-white/10 rounded-2xl p-6 shadow-2xl space-y-6 max-h-[85vh] overflow-y-auto">
+      <div class="flex justify-between items-center border-b border-white/10 pb-4">
+        <div class="flex items-center gap-2 text-white">
+          <i data-lucide="help-circle" class="w-5 h-5 text-emerald-400"></i>
+          <h3 class="text-base font-bold font-display">System Manual &amp; Helpdesk</h3>
+        </div>
+        <button id="close-help-btn" class="p-1 rounded-lg text-slate-400 hover:text-white hover:bg-white/5 cursor-pointer bg-transparent border-none">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      
+      <div class="space-y-4 text-xs text-slate-300 leading-relaxed font-sans">
+        <div>
+          <h4 class="text-white font-bold mb-1 uppercase tracking-wider text-[10px] text-emerald-400 font-mono">Overview &amp; Purpose</h4>
+          <p>The <strong>Government Performance Index Portfolio (GPIP)</strong> is a bespoke executive command console engineered for the General Secretariat. It provides continuous compliance monitoring, resource audit parameters, and real-time ledger tracking across all ministries and regions.</p>
+        </div>
+        
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="p-3 bg-white/2 border border-white/5 rounded-xl space-y-1.5">
+            <h5 class="text-white font-semibold">🔑 Access Roles &amp; Credentials</h5>
+            <p class="text-[11px] text-slate-400">Logins are strictly authenticated. General Secretary clearance provides Level 4 viewing and cryptographic sealing privileges.</p>
+          </div>
+          <div class="p-3 bg-white/2 border border-white/5 rounded-xl space-y-1.5">
+            <h5 class="text-white font-semibold">📈 Scenario Modeling</h5>
+            <p class="text-[11px] text-slate-400">Utilize the top-right scenario modeler to simulate budget variance offsets or policy multiplier shifts dynamically.</p>
+          </div>
+          <div class="p-3 bg-white/2 border border-white/5 rounded-xl space-y-1.5">
+            <h5 class="text-white font-semibold">🔒 Cryptographic Audits</h5>
+            <p class="text-[11px] text-slate-400">Monthly reviews must be sealed with the digital ledger sign-off key. Audits are stored within the secure system logs.</p>
+          </div>
+          <div class="p-3 bg-white/2 border border-white/5 rounded-xl space-y-1.5">
+            <h5 class="text-white font-semibold">🤖 Predictive Insights</h5>
+            <p class="text-[11px] text-slate-400">AI engines process historical variance arrays to output risk alerts, root causes, and suggested administrative interventions.</p>
+          </div>
+        </div>
+        
+        <div class="pt-4 border-t border-white/10 flex items-center justify-between text-[11px] font-mono">
+          <span class="text-slate-500">Security Node: #VNG-762-SECURE</span>
+          <a href="mailto:support@vanguard.gov" class="text-emerald-400 hover:underline">Contact Operations Desk &rarr;</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SECTION 1: LOGIN CONTAINER -->
+  <div id="login-screen" class="relative z-10 h-full flex items-center justify-center p-4">
+    <div class="w-full max-w-md p-8 rounded-2xl frosted-glass shadow-2xl space-y-6">
+      <div class="text-center space-y-2">
+        <div class="inline-flex items-center justify-center p-3 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 mb-2">
+          <i data-lucide="compass" class="w-8 h-8"></i>
+        </div>
+        <h1 class="text-2xl font-bold font-display tracking-tight text-white">Vanguard Portal</h1>
+        <p class="text-xs text-slate-400 font-mono">GOVERNMENT PERFORMANCE INDEX PORTFOLIO (GPIP)</p>
+      </div>
+      
+      <div id="login-error" class="hidden p-3 rounded-lg bg-rose-500/15 border border-rose-500/20 text-xs text-rose-400">
+        Authentication failed. Please verify cabinet-grade credentials.
+      </div>
+
+      <form id="login-form" class="space-y-4">
+        <div>
+          <label class="block text-[10px] uppercase tracking-wider text-slate-400 font-bold mb-1.5 font-mono">Government Email</label>
+          <div class="relative">
+            <i data-lucide="mail" class="absolute left-3 top-3 w-4 h-4 text-slate-500"></i>
+            <input type="email" id="login-email" value="ceo@vanguard.com" required class="w-full pl-10 pr-4 py-2.5 bg-slate-900/60 border border-white/10 rounded-xl text-xs text-white focus:outline-none focus:ring-1 focus:ring-emerald-500 font-mono">
+          </div>
+        </div>
+        <div>
+          <label class="block text-[10px] uppercase tracking-wider text-slate-400 font-bold mb-1.5 font-mono">Security Password</label>
+          <div class="relative">
+            <i data-lucide="lock" class="absolute left-3 top-3 w-4 h-4 text-slate-500"></i>
+            <input type="password" id="login-password" value="vanguard2026" required class="w-full pl-10 pr-10 py-2.5 bg-slate-900/60 border border-white/10 rounded-xl text-xs text-white focus:outline-none focus:ring-1 focus:ring-emerald-500 font-mono">
+            <button type="button" id="toggle-password" class="absolute right-3 top-3.5 text-slate-500 hover:text-white bg-transparent border-none focus:outline-none">
+              <i data-lucide="eye" id="password-icon" class="w-3.5 h-3.5"></i>
+            </button>
+          </div>
+        </div>
+        <button type="submit" id="login-submit-btn" class="w-full py-3 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs rounded-xl shadow-lg shadow-emerald-500/10 transition-all border-none cursor-pointer flex items-center justify-center gap-2">
+          Authorize Session <i data-lucide="chevron-right" class="w-4 h-4"></i>
+        </button>
+      </form>
+      <div class="pt-2 text-center">
+        <span class="text-[9px] font-mono text-slate-500 uppercase tracking-widest">Authorized Staff Only • Level 4 Clearance Required</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- SECTION 2: MAIN WORKSPACE CONTAINER -->
+  <div id="main-workspace" class="hidden h-full flex relative z-10">
+    
+    <!-- SIDEBAR NAVIGATION -->
+    <aside id="sidebar" class="w-64 h-full border-r border-white/8 bg-slate-900/40 backdrop-blur-md flex flex-col shrink-0 transition-all duration-300 relative z-20">
+      <div class="p-5 border-b border-white/8 flex items-center justify-between">
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="p-1.5 rounded-lg bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 shrink-0">
+            <i data-lucide="compass" class="w-5 h-5"></i>
+          </div>
+          <span class="font-bold font-display text-sm tracking-tight text-white tracking-widest truncate sidebar-logo">VANGUARD</span>
+        </div>
+        <button id="sidebar-toggle" class="p-1.5 rounded bg-slate-950/40 border border-white/10 text-slate-400 hover:text-white cursor-pointer hidden md:block shrink-0">
+          <i data-lucide="chevron-left" id="toggle-arrow" class="w-3.5 h-3.5"></i>
+        </button>
+      </div>
+
+      <!-- Nav Items -->
+      <nav class="flex-1 px-3 py-4 space-y-1 overflow-y-auto" id="sidebar-nav">
+        <!-- Generated Dynamically -->
+      </nav>
+
+      <!-- Profile Section -->
+      <div class="p-4 border-t border-white/8 bg-slate-950/20 flex items-center gap-3 min-w-0">
+        <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100" class="w-9 h-9 rounded-xl object-cover ring-2 ring-emerald-500/20 shrink-0" alt="Avatar">
+        <div class="min-w-0 flex-1 sidebar-profile-text">
+          <p class="text-xs font-bold text-white leading-tight truncate">Dr. Shreya Iyer</p>
+          <p class="text-[9px] font-mono text-slate-400 truncate">Secretary General (CEO)</p>
+        </div>
+        <button id="logout-btn" class="p-1.5 rounded-lg text-slate-500 hover:text-rose-400 hover:bg-rose-500/10 cursor-pointer border-none bg-transparent shrink-0" title="Logout">
+          <i data-lucide="log-out" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </aside>
+
+    <!-- CONTENT WORKSPACE AREA -->
+    <main class="flex-1 h-full flex flex-col min-w-0 bg-slate-950/30">
+      
+      <!-- HEADER PORTLET -->
+      <header class="h-20 border-b border-white/8 px-6 flex items-center justify-between shrink-0 relative z-10 bg-slate-900/40 backdrop-blur-md">
+        <div class="flex items-center gap-3">
+          <button id="mobile-menu-btn" class="md:hidden p-2 text-slate-400 hover:text-white cursor-pointer border-none bg-transparent">
+            <i data-lucide="menu" class="w-5 h-5"></i>
+          </button>
+          <div>
+            <div class="flex items-center gap-2">
+              <h2 id="header-title" class="text-base font-bold text-white font-display tracking-tight">Overview Dashboard</h2>
+              <span class="hidden sm:inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 text-[9px] font-mono font-bold uppercase">
+                <span class="w-1 h-1 rounded-full bg-emerald-400 animate-pulse"></span> SECURE COCKPIT
+              </span>
+            </div>
+            <p class="text-[9px] text-slate-400 font-mono hidden sm:block">GOVERNMENT PERFORMANCE INDEX PORTFOLIO • LEVEL 4 CLEARANCE</p>
+          </div>
+        </div>
+
+        <!-- Executive Statistics Sub-Row (Desktop Only) -->
+        <div class="hidden xl:flex items-center gap-6 border-l border-white/8 pl-6 text-[10px] font-mono">
+          <div class="space-y-0.5">
+            <span class="block text-[8px] text-slate-500 uppercase font-sans font-bold tracking-wider">Last Refreshed</span>
+            <span class="text-slate-300 font-medium">2026-07-06 03:57:42 UTC</span>
+          </div>
+          <div class="h-8 w-px bg-white/8"></div>
+          <div class="space-y-0.5">
+            <span class="block text-[8px] text-slate-500 uppercase font-sans font-bold tracking-wider">Data Confidence</span>
+            <span class="text-emerald-400 font-bold">98.8% <span class="text-slate-500 font-normal">(GAAP Audited)</span></span>
+          </div>
+          <div class="h-8 w-px bg-white/8"></div>
+          <div class="space-y-0.5">
+            <span class="block text-[8px] text-slate-500 uppercase font-sans font-bold tracking-wider">Boardroom Review</span>
+            <span class="text-amber-400 font-medium">Active</span>
+          </div>
+          <div class="h-8 w-px bg-white/8"></div>
+          <div class="space-y-0.5">
+            <span class="block text-[8px] text-slate-500 uppercase font-sans font-bold tracking-wider">Priority Risks</span>
+            <span class="text-rose-400 font-bold">2 Active Alerts</span>
+          </div>
+        </div>
+        
+        <div class="flex items-center gap-2">
+          <!-- Print button -->
+          <button onclick="window.print()" title="Print Dashboard Report" class="p-2 rounded-lg bg-white/5 border border-white/8 text-slate-300 hover:text-white hover:bg-white/10 cursor-pointer flex items-center justify-center no-print">
+            <i data-lucide="printer" class="w-4 h-4"></i>
+          </button>
+          <!-- Help button -->
+          <button id="trigger-help-btn" title="System Documentation & Helpdesk" class="p-2 rounded-lg bg-white/5 border border-white/8 text-slate-300 hover:text-white hover:bg-white/10 cursor-pointer flex items-center justify-center no-print">
+            <i data-lucide="help-circle" class="w-4 h-4"></i>
+          </button>
+          <!-- System Health button -->
+          <button id="trigger-health-btn" title="System Performance Health Check" class="px-2.5 py-2 rounded-lg bg-white/5 border border-white/8 text-slate-300 hover:text-white hover:bg-white/10 cursor-pointer flex items-center gap-1.5 no-print text-[11px] font-mono">
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+            Health: 100%
+          </button>
+          
+          <button id="trigger-scenario-btn" class="flex items-center gap-1.5 px-3 py-2 rounded-lg bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 hover:bg-emerald-500/20 text-xs font-semibold cursor-pointer no-print">
+            <i data-lucide="sliders" class="w-3.5 h-3.5"></i> Scenario
+          </button>
+        </div>
+      </header>
+
+      <!-- SCENARIO SLIDE-OVER BOX -->
+      <div id="scenario-panel" class="hidden fixed inset-y-0 right-0 w-80 bg-slate-900 border-l border-white/10 z-50 p-6 shadow-2xl flex flex-col justify-between">
+        <div class="space-y-6">
+          <div class="flex justify-between items-center">
+            <h3 class="text-sm font-bold text-white uppercase tracking-wider font-mono">Scenario Modeler</h3>
+            <button id="close-scenario-btn" class="text-slate-400 hover:text-white cursor-pointer bg-transparent border-none">
+              <i data-lucide="x" class="w-4 h-4"></i>
+            </button>
+          </div>
+          <p class="text-xs text-slate-400">Simulate market or policy changes dynamically and audit real-time projections.</p>
+          <div class="space-y-4">
+            <div>
+              <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1.5 font-mono">Select Target KPI</label>
+              <select id="scenario-target" class="w-full text-xs border border-white/10 bg-slate-950 text-white rounded-xl p-2.5 focus:outline-none focus:ring-1 focus:ring-emerald-500">
+                <option value="mrr">Monthly Recurring Revenue</option>
+                <option value="cac">Customer Acquisition Cost</option>
+                <option value="ltv">Customer Lifetime Value</option>
+                <option value="runway">Cash Runway</option>
+                <option value="nps">Net Promoter Score</option>
+                <option value="churn">Logo Churn Rate</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1.5 font-mono">Multiplier / Impact Offset</label>
+              <div class="flex items-center justify-between mb-1">
+                <span class="text-xs font-mono text-emerald-400" id="scenario-val-display">1.0x (Baseline)</span>
+              </div>
+              <input type="range" id="scenario-multiplier" min="0.5" max="1.5" step="0.1" value="1.0" class="w-full h-1.5 bg-white/10 rounded-lg appearance-none cursor-pointer accent-emerald-400">
+            </div>
+          </div>
+        </div>
+        <button id="apply-scenario-btn" class="w-full py-2.5 bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-bold rounded-xl transition-all border-none cursor-pointer">
+          Apply Simulation Adjustments
+        </button>
+      </div>
+
+      <!-- ACTIVE TAB SCREENS AREA -->
+      <div class="flex-1 overflow-y-auto p-6 relative">
+        
+        <!-- OVERVIEW COCKPIT TAB -->
+        <div id="tab-overview" class="tab-pane space-y-6">
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6" id="overview-kpis-grid">
+            <!-- Dynamic KPI Cards -->
+          </div>
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <!-- Strategic Milestones -->
+            <div class="lg:col-span-8 p-6 rounded-2xl frosted-glass">
+              <h3 class="text-sm font-bold uppercase tracking-wider text-slate-400 mb-4 font-mono">Strategic Growth Milestones</h3>
+              <div class="space-y-4" id="overview-strategic-list"></div>
+            </div>
+            <!-- Posting Board Directives -->
+            <div class="lg:col-span-4 p-6 rounded-2xl frosted-glass flex flex-col justify-between">
+              <div>
+                <h3 class="text-sm font-bold uppercase tracking-wider text-slate-400 mb-2 font-mono">Dispatch Boardroom Directive</h3>
+                <p class="text-xs text-slate-400 mb-4">Announce immediate action directives and log them on the corporate ledger.</p>
+              </div>
+              <form id="directive-form" class="space-y-3">
+                <input type="text" id="directive-title" placeholder="Directive Title..." required class="w-full text-xs border border-white/10 bg-slate-950 text-white rounded-xl p-2.5 focus:outline-none focus:ring-1 focus:ring-emerald-500">
+                <div class="grid grid-cols-2 gap-2">
+                  <select id="directive-dept" class="text-xs border border-white/10 bg-slate-950 text-white rounded-xl p-2.5 focus:outline-none focus:ring-1 focus:ring-emerald-500">
+                    <option>Administration</option><option>Finance</option><option>IT</option><option>Legal</option>
+                  </select>
+                  <select id="directive-severity" class="text-xs border border-white/10 bg-slate-950 text-white rounded-xl p-2.5 focus:outline-none focus:ring-1 focus:ring-emerald-500">
+                    <option value="low">Urgency: Low</option>
+                    <option value="medium">Urgency: Mid</option>
+                    <option value="high">Urgency: High</option>
+                  </select>
+                </div>
+                <button type="submit" class="w-full py-2 bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-bold rounded-xl transition-all border-none cursor-pointer">
+                  Publish Directive Memo
+                </button>
+              </form>
+            </div>
+          </div>
+        </div>
+
+        <!-- DEPARTMENT DASHBOARD TAB -->
+        <div id="tab-department" class="tab-pane space-y-6 hidden">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 p-5 rounded-2xl bg-white/5 border border-white/10">
+            <div>
+              <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1 font-mono">1. Select Department Sector</label>
+              <select id="dept-sector-select" class="w-full text-xs border border-white/10 bg-slate-950 text-white rounded-xl p-2.5 focus:outline-none focus:ring-1 focus:ring-emerald-500"></select>
+            </div>
+            <div>
+              <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1 font-mono">2. Choose Regional Office</label>
+              <select id="dept-region-select" class="w-full text-xs border border-white/10 bg-slate-950 text-white rounded-xl p-2.5 focus:outline-none focus:ring-1 focus:ring-emerald-500"></select>
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6" id="dept-kpi-cards"></div>
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <div class="lg:col-span-8 p-6 rounded-2xl frosted-glass">
+              <h3 class="text-sm font-bold uppercase tracking-wider text-slate-400 mb-4 font-mono">Monthly Target Comparison</h3>
+              <div class="h-64"><canvas id="chart-department"></canvas></div>
+            </div>
+            <div class="lg:col-span-4 p-6 rounded-2xl frosted-glass flex flex-col justify-between space-y-4">
+              <div>
+                <h3 class="text-sm font-bold uppercase tracking-wider text-slate-400 mb-2 font-mono">Stakeholder Review Comments</h3>
+                <div class="space-y-3 overflow-y-auto max-h-40 text-xs" id="dept-comments-list"></div>
+              </div>
+              <form id="dept-comment-form" class="flex gap-2">
+                <input type="text" id="dept-comment-text" required placeholder="Submit review note..." class="flex-1 text-xs border border-white/10 bg-slate-950 text-white rounded-xl p-2.5 focus:outline-none focus:ring-1 focus:ring-emerald-500">
+                <button type="submit" class="p-2.5 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold rounded-xl border-none cursor-pointer"><i data-lucide="send" class="w-4 h-4"></i></button>
+              </form>
+            </div>
+          </div>
+        </div>
+
+        <!-- EMPLOYEE DASHBOARD TAB -->
+        <div id="tab-employee" class="tab-pane space-y-6 hidden">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 p-5 rounded-2xl bg-white/5 border border-white/10">
+            <div>
+              <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1 font-mono">1. Filter Division Sector</label>
+              <select id="emp-dept-select" class="w-full text-xs border border-white/10 bg-slate-950 text-white rounded-xl p-2.5 focus:outline-none focus:ring-1 focus:ring-emerald-500"></select>
+            </div>
+            <div>
+              <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1 font-mono">2. Select Staff Evaluation Directory</label>
+              <select id="emp-officer-select" class="w-full text-xs border border-white/10 bg-slate-950 text-white rounded-xl p-2.5 focus:outline-none focus:ring-1 focus:ring-emerald-500"></select>
+            </div>
+          </div>
+          <!-- Profile Card -->
+          <div id="emp-profile-card" class="p-6 rounded-2xl bg-white/5 border border-white/10 flex flex-col sm:flex-row gap-6 items-center"></div>
+          <!-- Profile Stats -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6" id="emp-kpis-grid"></div>
+          <!-- Charts -->
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <div class="lg:col-span-8 p-6 rounded-2xl frosted-glass">
+              <h3 class="text-sm font-bold uppercase tracking-wider text-slate-400 mb-4 font-mono">Monthly Accuracy & SLA Trends</h3>
+              <div class="h-64"><canvas id="chart-employee-trend"></canvas></div>
+            </div>
+            <div class="lg:col-span-4 p-6 rounded-2xl frosted-glass">
+              <h3 class="text-sm font-bold uppercase tracking-wider text-slate-400 mb-4 font-mono">Competency Map</h3>
+              <div class="h-64"><canvas id="chart-employee-radar"></canvas></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- KPI CONFIGURATION TAB -->
+        <div id="tab-kpimgmt" class="tab-pane space-y-6 hidden">
+          <div class="flex justify-between items-center bg-amber-500/10 border border-amber-500/20 text-amber-400 p-4 rounded-xl text-xs gap-3" id="kpi-weight-alert">
+            <div class="flex items-center gap-2">
+              <i data-lucide="alert-triangle" class="w-4 h-4 shrink-0"></i>
+              <span>Aggregate strategic weights are being evaluated...</span>
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6" id="kpi-cfg-stats"></div>
+          <div class="p-5 rounded-2xl bg-white/5 border border-white/10 flex flex-col md:flex-row gap-4 justify-between items-center">
+            <input type="text" id="kpi-cfg-search" placeholder="Search by KPI name, mathematical formula..." class="flex-1 w-full text-xs border border-white/10 bg-slate-950 text-white rounded-xl p-2.5 focus:outline-none focus:ring-1 focus:ring-emerald-500">
+            <button id="add-kpi-btn" class="flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs border-none cursor-pointer"><i data-lucide="plus" class="w-4 h-4"></i> Draft Strategic KPI</button>
+          </div>
+          <!-- Data Table -->
+          <div class="rounded-xl border border-white/10 overflow-hidden bg-slate-900/40">
+            <div class="overflow-x-auto">
+              <table class="w-full text-left text-xs">
+                <thead>
+                  <tr class="border-b border-white/10 text-slate-400 font-bold bg-slate-950/40 font-mono">
+                    <th class="p-4">Directive Target Details</th>
+                    <th class="p-4">Sector</th>
+                    <th class="p-4">Assigned Owner</th>
+                    <th class="p-4">Compliance Target</th>
+                    <th class="p-4">Freq / Weight</th>
+                    <th class="p-4">Workflow Status</th>
+                    <th class="p-4 text-right">Controls</th>
+                  </tr>
+                </thead>
+                <tbody id="kpi-cfg-table-body" class="divide-y divide-white/5"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- MONTHLY PERFORMANCE REVIEW BOARDROOM TAB -->
+        <div id="tab-monthlyreview" class="tab-pane space-y-6 hidden">
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <div class="lg:col-span-7 space-y-6">
+              <!-- Timeline Agenda -->
+              <div class="p-6 rounded-2xl frosted-glass">
+                <h3 class="text-sm font-bold uppercase tracking-wider text-slate-400 mb-4 font-mono">Active General Assembly Agenda</h3>
+                <div class="space-y-3" id="agenda-timeline-list"></div>
+              </div>
+              <!-- RAG indicator cards -->
+              <div class="p-6 rounded-2xl frosted-glass">
+                <h3 class="text-sm font-bold uppercase tracking-wider text-slate-400 mb-4 font-mono">Department statutory RAG Indicator Checklist</h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4" id="rag-indicator-grid"></div>
+              </div>
+            </div>
+            <div class="lg:col-span-5 space-y-6">
+              <!-- Digital Seal Signoff -->
+              <div class="p-6 rounded-2xl bg-white/5 border border-white/10 flex flex-col items-center text-center space-y-4">
+                <i data-lucide="shield-check" class="w-10 h-10 text-emerald-400"></i>
+                <div>
+                  <h4 class="text-sm font-bold text-white">Corporate Cryptographic Seal</h4>
+                  <p class="text-[11px] text-slate-400 mt-1">Approve and seal the July 2026 Monthly Performance appraisal securely. This action logs a SHA-256 validation ping in the system ledger.</p>
+                </div>
+                <button id="seal-review-btn" class="w-full py-2.5 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs rounded-xl transition-all border-none cursor-pointer">
+                  Seal Review with Digital Signature Check
+                </button>
+              </div>
+              <!-- Board Comments Section -->
+              <div class="p-6 rounded-2xl bg-white/5 border border-white/10 space-y-4">
+                <h3 class="text-sm font-bold uppercase tracking-wider text-slate-400 font-mono">Boardroom Review Comments</h3>
+                <div class="space-y-3 overflow-y-auto max-h-36 text-xs" id="boardroom-comments-list"></div>
+                <form id="board-comment-form" class="flex gap-2">
+                  <input type="text" id="board-comment-text" required placeholder="Submit observation..." class="flex-1 text-xs border border-white/10 bg-slate-950 text-white rounded-xl p-2.5 focus:outline-none focus:ring-1 focus:ring-emerald-500">
+                  <button type="submit" class="p-2.5 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold rounded-xl border-none cursor-pointer"><i data-lucide="send" class="w-4 h-4"></i></button>
+                </form>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- FINANCIAL PERFORMANCE TAB -->
+        <div id="tab-financials" class="tab-pane space-y-6 hidden">
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <div class="lg:col-span-8 p-6 rounded-2xl frosted-glass">
+              <h3 class="text-sm font-bold uppercase tracking-wider text-slate-400 mb-4 font-mono">Q2 Revenue, EBITDA & Expenses Streams</h3>
+              <div class="h-64"><canvas id="chart-financials"></canvas></div>
+            </div>
+            <!-- Slider Allocations -->
+            <div class="lg:col-span-4 p-6 rounded-2xl frosted-glass flex flex-col justify-between">
+              <h3 class="text-sm font-bold uppercase tracking-wider text-slate-400 mb-4 font-mono">Capital Run Rate Allocation</h3>
+              <div class="space-y-4" id="budget-sliders-container"></div>
+            </div>
+          </div>
+          <!-- Calculator -->
+          <div class="p-6 rounded-2xl bg-white/5 border border-white/10">
+            <h3 class="text-sm font-bold uppercase tracking-wider text-slate-400 mb-4 font-mono">GAAP Margin Projection Modeler</h3>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div>
+                <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">Projected Monthly Revenue ($)</label>
+                <input type="number" id="calc-rev" value="1500000" class="w-full text-xs border border-white/10 bg-slate-950 text-white rounded-xl p-2.5 focus:outline-none">
+              </div>
+              <div>
+                <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">Projected Operating Expenses ($)</label>
+                <input type="number" id="calc-exp" value="1050000" class="w-full text-xs border border-white/10 bg-slate-950 text-white rounded-xl p-2.5 focus:outline-none">
+              </div>
+              <div class="bg-slate-950/40 p-4 rounded-xl border border-white/5 flex flex-col justify-center">
+                <span class="text-[9px] uppercase tracking-wider text-slate-400 font-bold">Estimated EBITDA / Margin</span>
+                <span class="text-lg font-bold text-emerald-400 font-mono" id="calc-result">$450,000 (30.0%)</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- TEAM & OKRS TAB -->
+        <div id="tab-team" class="tab-pane space-y-6 hidden">
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div class="md:col-span-2 space-y-4">
+              <h3 class="text-sm font-bold uppercase tracking-wider text-slate-400 font-mono">Departmental Key Results (OKRs)</h3>
+              <div class="space-y-4" id="team-okr-accordions"></div>
+            </div>
+            <div class="space-y-6">
+              <!-- Lead Pings -->
+              <div class="p-6 rounded-2xl bg-white/5 border border-white/10 space-y-4">
+                <h3 class="text-sm font-bold uppercase tracking-wider text-slate-400 font-mono">Direct Command Check-ins</h3>
+                <div class="space-y-2" id="lead-roster-list"></div>
+                <form id="lead-ping-form" class="space-y-3">
+                  <textarea id="lead-ping-text" rows="2" placeholder="Send operational directive memo..." required class="w-full text-xs border border-white/10 bg-slate-950 text-white rounded-xl p-2.5 focus:outline-none focus:ring-1 focus:ring-emerald-500"></textarea>
+                  <button type="submit" class="w-full py-2 bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-bold rounded-xl border-none cursor-pointer">Dispatch Quick Ping</button>
+                </form>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- STRATEGIC OBJECTIVES TAB -->
+        <div id="tab-strategy" class="tab-pane space-y-6 hidden">
+          <div class="flex justify-between items-center">
+            <h3 class="text-sm font-bold uppercase tracking-wider text-slate-400 font-mono">Strategic Roadmap Alignment</h3>
+            <button id="add-obj-btn" class="flex items-center gap-1 px-3 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-bold border-none cursor-pointer"><i data-lucide="plus" class="w-3.5 h-3.5"></i> Add Strategic Objective</button>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6" id="strategy-grid"></div>
+        </div>
+
+        <!-- AUDIT TRAIL LOGS TAB -->
+        <div id="tab-activity" class="tab-pane space-y-6 hidden">
+          <div class="p-5 rounded-2xl bg-white/5 border border-white/10 flex flex-col md:flex-row gap-4 justify-between items-center">
+            <input type="text" id="log-search" placeholder="Query audit trail index, server ping messages..." class="flex-1 w-full text-xs border border-white/10 bg-slate-950 text-white rounded-xl p-2.5 focus:outline-none">
+            <div class="flex gap-2">
+              <button id="export-logs-btn" class="flex items-center gap-1 px-3 py-2 rounded-xl bg-white/5 border border-white/8 text-xs font-semibold hover:bg-white/10 cursor-pointer"><i data-lucide="download" class="w-3.5 h-3.5"></i> Export Logs</button>
+              <button id="clear-logs-btn" class="flex items-center gap-1 px-3 py-2 rounded-xl bg-rose-500/10 border border-rose-500/20 text-rose-400 text-xs font-semibold hover:bg-rose-500/20 cursor-pointer"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i> Reset Ledger</button>
+            </div>
+          </div>
+          <!-- Logs list -->
+          <div class="rounded-xl border border-white/10 bg-slate-900/40 p-4 space-y-3" id="logs-container"></div>
+        </div>
+
+        <!-- REPORTS TAB -->
+        <div id="tab-reports" class="tab-pane space-y-6 hidden">
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div class="p-6 rounded-2xl bg-white/5 border border-white/8 space-y-4">
+              <div class="flex justify-between items-start">
+                <div class="p-2 bg-emerald-500/10 rounded-xl text-emerald-400">
+                  <i data-lucide="file-text" class="w-5 h-5"></i>
+                </div>
+                <span class="text-[9px] font-mono font-bold bg-emerald-500/15 text-emerald-400 px-2 py-0.5 rounded uppercase">Monthly</span>
+              </div>
+              <div>
+                <h4 class="text-xs font-bold text-white">Monthly Cabinet Summary (July 2026)</h4>
+                <p class="text-[10px] text-slate-400 mt-1">SLA compliance audit and regional processing times.</p>
+              </div>
+              <div class="flex gap-2 pt-1">
+                <button onclick="simulateExport('Monthly_July_2026', 'pdf')" class="flex-1 py-1.5 bg-white/5 border border-white/10 text-[10px] font-semibold text-slate-300 hover:bg-white/10 rounded-lg flex items-center justify-center gap-1.5 cursor-pointer"><i data-lucide="download" class="w-3 h-3"></i> PDF</button>
+                <button onclick="simulateExport('Monthly_July_2026', 'csv')" class="flex-1 py-1.5 bg-white/5 border border-white/10 text-[10px] font-semibold text-slate-300 hover:bg-white/10 rounded-lg flex items-center justify-center gap-1.5 cursor-pointer"><i data-lucide="file-spreadsheet" class="w-3 h-3"></i> Excel</button>
+              </div>
+            </div>
+            <div class="p-6 rounded-2xl bg-white/5 border border-white/8 space-y-4">
+              <div class="flex justify-between items-start">
+                <div class="p-2 bg-indigo-500/10 rounded-xl text-indigo-400">
+                  <i data-lucide="calendar" class="w-5 h-5"></i>
+                </div>
+                <span class="text-[9px] font-mono font-bold bg-indigo-500/15 text-indigo-400 px-2 py-0.5 rounded uppercase">Quarterly</span>
+              </div>
+              <div>
+                <h4 class="text-xs font-bold text-white">Q2 Performance Audit Report</h4>
+                <p class="text-[10px] text-slate-400 mt-1">Inter-departmental evaluations and fiscal disbursements.</p>
+              </div>
+              <div class="flex gap-2 pt-1">
+                <button onclick="simulateExport('Q2_Performance_2026', 'pdf')" class="flex-1 py-1.5 bg-white/5 border border-white/10 text-[10px] font-semibold text-slate-300 hover:bg-white/10 rounded-lg flex items-center justify-center gap-1.5 cursor-pointer"><i data-lucide="download" class="w-3 h-3"></i> PDF</button>
+                <button onclick="simulateExport('Q2_Performance_2026', 'csv')" class="flex-1 py-1.5 bg-white/5 border border-white/10 text-[10px] font-semibold text-slate-300 hover:bg-white/10 rounded-lg flex items-center justify-center gap-1.5 cursor-pointer"><i data-lucide="file-spreadsheet" class="w-3 h-3"></i> Excel</button>
+              </div>
+            </div>
+            <div class="p-6 rounded-2xl bg-white/5 border border-white/8 space-y-4">
+              <div class="flex justify-between items-start">
+                <div class="p-2 bg-amber-500/10 rounded-xl text-amber-400">
+                  <i data-lucide="award" class="w-5 h-5"></i>
+                </div>
+                <span class="text-[9px] font-mono font-bold bg-amber-500/15 text-amber-400 px-2 py-0.5 rounded uppercase">Annual</span>
+              </div>
+              <div>
+                <h4 class="text-xs font-bold text-white">FY 2025-26 National GPIP Audit</h4>
+                <p class="text-[10px] text-slate-400 mt-1">Consolidated civil sector ratings and policy alignments.</p>
+              </div>
+              <div class="flex gap-2 pt-1">
+                <button onclick="simulateExport('Annual_Audit_25_26', 'pdf')" class="flex-1 py-1.5 bg-white/5 border border-white/10 text-[10px] font-semibold text-slate-300 hover:bg-white/10 rounded-lg flex items-center justify-center gap-1.5 cursor-pointer"><i data-lucide="download" class="w-3 h-3"></i> PDF</button>
+                <button onclick="simulateExport('Annual_Audit_25_26', 'csv')" class="flex-1 py-1.5 bg-white/5 border border-white/10 text-[10px] font-semibold text-slate-300 hover:bg-white/10 rounded-lg flex items-center justify-center gap-1.5 cursor-pointer"><i data-lucide="file-spreadsheet" class="w-3 h-3"></i> Excel</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <div class="lg:col-span-8 p-6 rounded-2xl frosted-glass">
+              <h3 class="text-sm font-bold uppercase tracking-wider text-slate-400 mb-4 font-mono">Reports Performance Trend Analysis</h3>
+              <div class="h-64"><canvas id="chart-reports-trend"></canvas></div>
+            </div>
+            <div class="lg:col-span-4 p-6 rounded-2xl frosted-glass flex flex-col justify-between">
+              <div>
+                <h3 class="text-sm font-bold uppercase tracking-wider text-slate-400 mb-2 font-mono">Sector Rankings</h3>
+                <p class="text-[11px] text-slate-400 mb-4">Fulfillment index scored by administrative sectors.</p>
+                <div class="space-y-3 max-h-48 overflow-y-auto pr-1 text-xs" id="reports-dept-ranks"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="p-6 rounded-2xl bg-white/5 border border-white/10">
+            <h3 class="text-sm font-bold uppercase tracking-wider text-slate-400 mb-4 font-mono">Regional Compliance Matrix</h3>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left text-xs">
+                <thead>
+                  <tr class="border-b border-white/10 text-slate-400 font-bold bg-slate-950/40 font-mono">
+                    <th class="p-3">Region Location</th>
+                    <th class="p-3">Focus KPI Target</th>
+                    <th class="p-3">Current Compliance</th>
+                    <th class="p-3">Upward Vector</th>
+                    <th class="p-3">Auditing Officer</th>
+                    <th class="p-3">RAG Status</th>
+                  </tr>
+                </thead>
+                <tbody id="reports-region-table" class="divide-y divide-white/5 font-mono"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- ANALYTICS TAB -->
+        <div id="tab-analytics" class="tab-pane space-y-6 hidden">
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 p-5 rounded-2xl bg-white/5 border border-white/10">
+            <div>
+              <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1 font-mono">Department Sector</label>
+              <select id="analytics-dept-select" class="w-full text-xs border border-white/10 bg-slate-950 text-white rounded-xl p-2 focus:outline-none focus:ring-1 focus:ring-emerald-500"></select>
+            </div>
+            <div>
+              <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1 font-mono">Regional Office</label>
+              <select id="analytics-region-select" class="w-full text-xs border border-white/10 bg-slate-950 text-white rounded-xl p-2 focus:outline-none focus:ring-1 focus:ring-emerald-500"></select>
+            </div>
+            <div>
+              <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1 font-mono">Strategic Metric</label>
+              <select id="analytics-metric-select" class="w-full text-xs border border-white/10 bg-slate-950 text-white rounded-xl p-2 focus:outline-none focus:ring-1 focus:ring-emerald-500">
+                <option value="sla">Task Compliance SLA</option>
+                <option value="budget">Budget Utilization</option>
+                <option value="latency">Processing Latency</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1 font-mono">Audit Period</label>
+              <select class="w-full text-xs border border-white/10 bg-slate-950 text-white rounded-xl p-2 focus:outline-none focus:ring-1 focus:ring-emerald-500">
+                <option>July 2026</option>
+                <option>June 2026</option>
+                <option>Q2 2026</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <div class="lg:col-span-8 p-6 rounded-2xl frosted-glass">
+              <h3 class="text-sm font-bold uppercase tracking-wider text-slate-400 mb-4 font-mono">Interactive Analytical KPI Variance</h3>
+              <div class="h-64"><canvas id="chart-analytics-trend"></canvas></div>
+            </div>
+            <div class="lg:col-span-4 p-6 rounded-2xl frosted-glass flex flex-col justify-between">
+              <div>
+                <h3 class="text-sm font-bold uppercase tracking-wider text-slate-400 mb-2 font-mono">Variance Analysis</h3>
+                <p class="text-[10px] text-slate-400 mb-4 font-mono">Baseline targets vs. audited actual deviation levels.</p>
+                <div class="space-y-3" id="analytics-variance-list"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <div class="lg:col-span-7 p-6 rounded-2xl bg-white/5 border border-white/10">
+              <h3 class="text-sm font-bold uppercase tracking-wider text-slate-400 mb-2 font-mono">Department Performance Heatmap</h3>
+              <p class="text-[11px] text-slate-400 mb-4">Grid representation of compliance levels. Click any cell to drill down.</p>
+              <div class="grid grid-cols-5 gap-2" id="analytics-heatmap-grid"></div>
+            </div>
+            <div class="lg:col-span-5 p-6 rounded-2xl bg-white/5 border border-white/10 flex flex-col justify-between">
+              <div>
+                <h3 class="text-sm font-bold uppercase tracking-wider text-slate-400 mb-2 font-mono">Drill-Down Diagnosis</h3>
+                <p class="text-[11px] text-slate-400 mb-4 font-mono">Audited records corresponding to selected heatmap block.</p>
+                <div id="analytics-drilldown-card" class="p-4 rounded-xl bg-slate-950/60 border border-white/10 space-y-3 text-xs">
+                  <div class="text-center py-6 text-slate-500">
+                    Select a block on the left heatmap grid to view comprehensive micro-audits.
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- AI INSIGHTS TAB -->
+        <div id="tab-insights" class="tab-pane space-y-6 hidden">
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <div class="lg:col-span-7 space-y-6">
+              <div class="p-6 rounded-2xl bg-gradient-to-br from-emerald-500/10 via-slate-900/60 to-indigo-500/10 border border-emerald-500/20 space-y-4">
+                <div class="flex justify-between items-center">
+                  <div class="flex items-center gap-2">
+                    <div class="p-1.5 bg-emerald-500/20 rounded-lg text-emerald-400">
+                      <i data-lucide="sparkles" class="w-4 h-4"></i>
+                    </div>
+                    <h4 class="text-xs font-bold font-display uppercase tracking-wider text-white">Vanguard AI Executive Memorandum</h4>
+                  </div>
+                  <span class="text-[9px] font-mono bg-white/5 border border-white/10 px-2 py-0.5 rounded text-emerald-400 font-bold">L4 CLEARED</span>
+                </div>
+                <p class="text-xs text-slate-300 leading-relaxed" id="ai-memo-text">
+                  Evaluating comprehensive civil registries for July 2026. The algorithm indicates a <strong>+4.2% optimization</strong> in Finance sector processing times since the last cabinet directive. However, a potential risk corridor is developing in the Legal sector's case resolution SLA in the Western Region, primarily driven by a <strong>15% surge in dispute filings</strong>.
+                </p>
+                <div class="flex flex-wrap gap-2 pt-2 border-t border-white/5">
+                  <button onclick="applyAiSuggestion('reallocate')" class="px-2.5 py-1.5 bg-emerald-500/10 hover:bg-emerald-500/25 border border-emerald-500/20 text-emerald-400 text-[10px] font-bold rounded-lg cursor-pointer">Reallocate Procurement Budget (+5% Efficiency)</button>
+                  <button onclick="applyAiSuggestion('liaison')" class="px-2.5 py-1.5 bg-indigo-500/10 hover:bg-indigo-500/25 border border-indigo-500/20 text-indigo-400 text-[10px] font-bold rounded-lg cursor-pointer">Deploy Legal Audit Liaison</button>
+                </div>
+              </div>
+
+              <div class="p-6 rounded-2xl bg-white/5 border border-white/10">
+                <h3 class="text-sm font-bold uppercase tracking-wider text-slate-400 mb-4 font-mono">Performance Forecast (Next 3 Months)</h3>
+                <div class="h-64"><canvas id="chart-ai-forecast"></canvas></div>
+              </div>
+            </div>
+
+            <div class="lg:col-span-5 space-y-6">
+              <div class="p-6 rounded-2xl bg-white/5 border border-white/10 space-y-4">
+                <h3 class="text-sm font-bold uppercase tracking-wider text-slate-400 font-mono">Predictive KPI Risk Alerts</h3>
+                <div class="space-y-3" id="ai-risk-alerts-list"></div>
+              </div>
+
+              <div class="p-6 rounded-2xl bg-white/5 border border-white/10 space-y-4">
+                <h3 class="text-sm font-bold uppercase tracking-wider text-slate-400 font-mono">Root Cause Diagnostic Model</h3>
+                <div class="space-y-3 font-mono" id="ai-rca-container"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- AI Chat assistant box -->
+          <div class="p-6 rounded-2xl bg-slate-900 border border-white/10 space-y-4">
+            <div class="flex items-center justify-between border-b border-white/5 pb-3">
+              <div class="flex items-center gap-2">
+                <i data-lucide="message-square" class="text-emerald-400 w-5 h-5"></i>
+                <div>
+                  <h4 class="text-xs font-bold text-white font-display">Vanguard AI Chat Assistant</h4>
+                  <p class="text-[9px] text-slate-400">Ask about departments, regional compliance, or budget metrics.</p>
+                </div>
+              </div>
+              <button onclick="clearAiChat()" class="text-[10px] font-mono text-slate-500 hover:text-white bg-transparent border-none cursor-pointer">Reset Chat</button>
+            </div>
+            <div class="h-48 overflow-y-auto space-y-3 p-3 bg-slate-950/60 rounded-xl" id="ai-chat-messages">
+              <div class="flex gap-2">
+                <div class="w-6 h-6 rounded-lg bg-emerald-500/20 flex items-center justify-center shrink-0"><i data-lucide="sparkles" class="w-3.5 h-3.5 text-emerald-400"></i></div>
+                <div class="bg-white/5 p-2.5 rounded-xl max-w-sm text-xs text-slate-300">
+                  Welcome to the Vanguard GPIP Cabinet Intelligence Desk. How may I assist your general executive audit today?
+                </div>
+              </div>
+            </div>
+            <form id="ai-chat-form" class="flex gap-2">
+              <input type="text" id="ai-chat-input" placeholder="Type diagnostic inquiry (e.g. 'high latency' or 'compare regions')..." required class="flex-1 text-xs border border-white/10 bg-slate-950 text-white rounded-xl p-3 focus:outline-none focus:ring-1 focus:ring-emerald-500 font-mono">
+              <button type="submit" class="px-4 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs rounded-xl border-none cursor-pointer flex items-center justify-center"><i data-lucide="send" class="w-4 h-4"></i></button>
+            </form>
+          </div>
+        </div>
+
+        <!-- NOTIFICATIONS TAB -->
+        <div id="tab-notifications" class="tab-pane space-y-6 hidden">
+          <div class="flex justify-between items-center">
+            <h3 class="text-sm font-bold uppercase tracking-wider text-slate-400 font-mono">Operational Alert & Notification Ledger</h3>
+            <button onclick="dismissAllNotifications()" class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/5 border border-white/8 text-xs font-semibold text-slate-300 hover:bg-white/10 cursor-pointer"><i data-lucide="check-check" class="w-3.5 h-3.5"></i> Clear All Alerts</button>
+          </div>
+          
+          <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+            <button onclick="filterNotifications('all')" id="btn-notif-all" class="p-3 rounded-xl border border-white/8 bg-emerald-500/10 text-white text-left font-semibold text-xs flex justify-between items-center cursor-pointer">
+              <span>All Messages</span>
+              <span class="font-mono bg-slate-950/40 px-2 py-0.5 rounded text-[10px]" id="notif-cnt-all">0</span>
+            </button>
+            <button onclick="filterNotifications('critical')" id="btn-notif-critical" class="p-3 rounded-xl border border-white/8 bg-white/5 text-slate-300 text-left hover:bg-white/10 text-xs flex justify-between items-center cursor-pointer">
+              <span>Critical Alerts</span>
+              <span class="font-mono bg-slate-950/40 px-2 py-0.5 rounded text-[10px]" id="notif-cnt-critical">0</span>
+            </button>
+            <button onclick="filterNotifications('pending')" id="btn-notif-pending" class="p-3 rounded-xl border border-white/8 bg-white/5 text-slate-300 text-left hover:bg-white/10 text-xs flex justify-between items-center cursor-pointer">
+              <span>Pending Approvals</span>
+              <span class="font-mono bg-slate-950/40 px-2 py-0.5 rounded text-[10px]" id="notif-cnt-pending">0</span>
+            </button>
+            <button onclick="filterNotifications('target')" id="btn-notif-target" class="p-3 rounded-xl border border-white/8 bg-white/5 text-slate-300 text-left hover:bg-white/10 text-xs flex justify-between items-center cursor-pointer">
+              <span>Target Achieved</span>
+              <span class="font-mono bg-slate-950/40 px-2 py-0.5 rounded text-[10px]" id="notif-cnt-target">0</span>
+            </button>
+          </div>
+
+          <div class="space-y-3" id="notifications-list-container"></div>
+        </div>
+
+        <!-- LEADERBOARD TAB -->
+        <div id="tab-leaderboard" class="tab-pane space-y-6 hidden">
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div class="p-6 rounded-2xl bg-white/5 border border-white/10 space-y-4">
+              <div class="flex items-center gap-2 text-amber-400">
+                <i data-lucide="award" class="w-5 h-5"></i>
+                <h4 class="text-xs font-bold font-display uppercase tracking-wider text-white">Top Performing Sectors</h4>
+              </div>
+              <div class="space-y-3" id="lead-dept-list"></div>
+            </div>
+
+            <div class="p-6 rounded-2xl bg-white/5 border border-white/10 space-y-4">
+              <div class="flex items-center gap-2 text-indigo-400">
+                <i data-lucide="globe" class="w-5 h-5"></i>
+                <h4 class="text-xs font-bold font-display uppercase tracking-wider text-white">Top Regional Offices</h4>
+              </div>
+              <div class="space-y-3" id="lead-region-list"></div>
+            </div>
+
+            <div class="p-6 rounded-2xl bg-white/5 border border-white/10 space-y-4">
+              <div class="flex items-center gap-2 text-emerald-400">
+                <i data-lucide="users" class="w-5 h-5"></i>
+                <h4 class="text-xs font-bold font-display uppercase tracking-wider text-white">Top Evaluation Officers</h4>
+              </div>
+              <div class="space-y-3" id="lead-employee-list"></div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <div class="lg:col-span-4 p-6 rounded-2xl bg-gradient-to-br from-emerald-500/10 to-indigo-500/5 border border-white/8 flex flex-col justify-between">
+              <div>
+                <div class="flex items-center gap-2 text-emerald-400 mb-2">
+                  <i data-lucide="trending-up" class="w-5 h-5"></i>
+                  <h4 class="text-xs font-bold font-display uppercase tracking-wider text-white">Upward Variance Highlight</h4>
+                </div>
+                <p class="text-[11px] text-slate-300 leading-relaxed mb-4">
+                  The sector exhibiting the highest upward performance vector this fiscal cycle:
+                </p>
+                <div class="p-4 rounded-xl bg-slate-950/60 border border-emerald-500/20 space-y-2">
+                  <div class="flex justify-between items-center">
+                    <span class="text-xs font-bold text-white">Procurement Sector</span>
+                    <span class="text-[10px] font-mono font-bold bg-emerald-500/10 text-emerald-400 px-2 py-0.5 rounded">+14.2%</span>
+                  </div>
+                  <p class="text-[10px] text-slate-400">Main driver: Electronic stores system deployment.</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="lg:col-span-8 p-6 rounded-2xl frosted-glass">
+              <h3 class="text-sm font-bold uppercase tracking-wider text-slate-400 mb-4 font-mono">Consolidated Civil Sector Ranking Index</h3>
+              <div class="overflow-x-auto">
+                <table class="w-full text-left text-xs">
+                  <thead>
+                    <tr class="border-b border-white/10 text-slate-400 font-bold bg-slate-950/40 font-mono">
+                      <th class="p-3">Rank No.</th>
+                      <th class="p-3">Department Category</th>
+                      <th class="p-3">Compliance Score</th>
+                      <th class="p-3">Staff Strength</th>
+                      <th class="p-3">Status</th>
+                    </tr>
+                  </thead>
+                  <tbody id="lead-ranking-table-body" class="divide-y divide-white/5 font-mono"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- MOBILE SIMULATOR VIEW -->
+        <div id="tab-mobile" class="tab-pane space-y-6 hidden">
+          <div class="flex flex-col lg:flex-row gap-6 items-center lg:items-start justify-center">
+            <!-- Instructions Panel -->
+            <div class="flex-1 max-w-md p-6 rounded-2xl bg-white/5 border border-white/10 space-y-4">
+              <h3 class="text-sm font-bold uppercase tracking-wider text-emerald-400 font-mono">GPIP Responsive Device Simulator</h3>
+              <p class="text-xs text-slate-300 leading-relaxed">
+                Experience the mobile interface of the Vanguard Government Performance Portal. This simulator emulates how cabinet members and evaluation officers log performance metrics on site.
+              </p>
+              <div class="space-y-2 text-xs">
+                <div class="flex items-center gap-2 text-slate-400"><i data-lucide="smartphone" class="w-4 h-4 text-emerald-400"></i> Bottom Navigation support</div>
+                <div class="flex items-center gap-2 text-slate-400"><i data-lucide="sliders" class="w-4 h-4 text-emerald-400"></i> Real-time metric updates</div>
+                <div class="flex items-center gap-2 text-slate-400"><i data-lucide="bell" class="w-4 h-4 text-emerald-400"></i> Pocket alert ledger synchronization</div>
+              </div>
+            </div>
+
+            <!-- Phone simulator Frame -->
+            <div class="w-[340px] h-[640px] rounded-[40px] bg-slate-950 border-[10px] border-slate-800 shadow-2xl relative overflow-hidden flex flex-col shrink-0 ring-4 ring-emerald-500/10">
+              <!-- Speaker & Camera Bezel -->
+              <div class="absolute top-0 left-1/2 -translate-x-1/2 w-32 h-6 bg-slate-800 rounded-b-2xl z-30 flex items-center justify-center">
+                <div class="w-12 h-1 bg-slate-950 rounded-full mb-1"></div>
+              </div>
+
+              <!-- Top Mobile Status Bar -->
+              <div class="h-10 bg-slate-900/40 px-5 pt-3 flex justify-between items-center text-[10px] text-slate-400 font-mono z-20 select-none shrink-0">
+                <span>03:47</span>
+                <div class="flex items-center gap-1.5">
+                  <i data-lucide="wifi" class="w-3 h-3"></i>
+                  <i data-lucide="battery" class="w-3 h-3"></i>
+                </div>
+              </div>
+
+              <!-- Simulator Active Content Viewport -->
+              <div class="flex-1 overflow-y-auto px-4 py-3 bg-slate-950 text-slate-100 space-y-4 relative" id="mobile-viewport">
+                <!-- Mobile Screens are dynamically rendered here -->
+              </div>
+
+              <!-- Bottom Mobile Tab Bar -->
+              <div class="h-14 bg-slate-900 border-t border-white/5 flex justify-around items-center z-20 shrink-0">
+                <button onclick="switchMobileScreen('dashboard')" id="m-btn-dashboard" class="flex flex-col items-center justify-center text-emerald-400 border-none bg-transparent cursor-pointer">
+                  <i data-lucide="layout-dashboard" class="w-4 h-4"></i>
+                  <span class="text-[8px] mt-0.5 font-semibold">Home</span>
+                </button>
+                <button onclick="switchMobileScreen('quickentry')" id="m-btn-quickentry" class="flex flex-col items-center justify-center text-slate-400 hover:text-white border-none bg-transparent cursor-pointer">
+                  <i data-lucide="plus-circle" class="w-4 h-4"></i>
+                  <span class="text-[8px] mt-0.5 font-semibold">Log KPI</span>
+                </button>
+                <button onclick="switchMobileScreen('alerts')" id="m-btn-alerts" class="flex flex-col items-center justify-center text-slate-400 hover:text-white border-none bg-transparent relative cursor-pointer">
+                  <i data-lucide="bell" class="w-4 h-4"></i>
+                  <span class="absolute top-0 right-1 w-2 h-2 bg-rose-500 rounded-full"></span>
+                  <span class="text-[8px] mt-0.5 font-semibold">Alerts</span>
+                </button>
+                <button onclick="switchMobileScreen('profile')" id="m-btn-profile" class="flex flex-col items-center justify-center text-slate-400 hover:text-white border-none bg-transparent cursor-pointer">
+                  <i data-lucide="user" class="w-4 h-4"></i>
+                  <span class="text-[8px] mt-0.5 font-semibold">Profile</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </main>
+  </div>
+
+  <!-- MODAL: ADD KPI -->
+  <div id="kpi-modal" class="hidden fixed inset-0 bg-slate-950/70 backdrop-blur-sm flex items-center justify-center z-50 p-4">
+    <div class="bg-slate-900 rounded-2xl border border-white/15 max-w-md w-full overflow-hidden shadow-2xl">
+      <div class="p-5 border-b border-white/10 flex justify-between items-center bg-slate-950/40">
+        <h4 class="text-sm font-bold text-white uppercase tracking-wider font-mono">Draft Strategic KPI Target</h4>
+        <button id="close-kpi-modal" class="text-slate-400 hover:text-white cursor-pointer bg-transparent border-none"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <form id="kpi-modal-form" class="p-6 space-y-4 text-xs">
+        <div>
+          <label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">KPI Directive Name</label>
+          <input type="text" id="form-kpi-name" required placeholder="e.g. Server Latency Rates" class="w-full border border-white/10 rounded-xl p-2.5 bg-slate-950 text-white focus:outline-none focus:ring-1 focus:ring-emerald-500">
+        </div>
+        <div class="grid grid-cols-2 gap-4">
+          <div>
+            <label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Responsible Sector</label>
+            <select id="form-kpi-dept" class="w-full border border-white/10 rounded-xl p-2.5 bg-slate-950 text-white focus:outline-none focus:ring-1 focus:ring-emerald-500"></select>
+          </div>
+          <div>
+            <label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Assigned Owner</label>
+            <input type="text" id="form-kpi-owner" required placeholder="Sanjay Kumar (CTO)" class="w-full border border-white/10 rounded-xl p-2.5 bg-slate-950 text-white focus:outline-none focus:ring-1 focus:ring-emerald-500">
+          </div>
+        </div>
+        <div>
+          <label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Mathematical Formula</label>
+          <input type="text" id="form-kpi-formula" required placeholder="Sum(Minutes) / Count(Days)" class="w-full border border-white/10 rounded-xl p-2.5 bg-slate-950 text-white font-mono focus:outline-none focus:ring-1 focus:ring-emerald-500">
+        </div>
+        <div class="grid grid-cols-2 gap-4">
+          <div>
+            <label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Target Threshold</label>
+            <input type="text" id="form-kpi-target" required placeholder="&ge; 99.95%" class="w-full border border-white/10 rounded-xl p-2.5 bg-slate-950 text-white font-mono focus:outline-none">
+          </div>
+          <div>
+            <label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Audit Weight (%)</label>
+            <input type="number" id="form-kpi-weight" min="5" max="100" value="20" class="w-full border border-white/10 rounded-xl p-2.5 bg-slate-950 text-white font-mono focus:outline-none">
+          </div>
+        </div>
+        <button type="submit" class="w-full py-3 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold rounded-xl transition-all border-none cursor-pointer">
+          Draft & Register KPI
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- CORE CODE LOGIC -->
+  <script>
+    // --- GLOBAL DATA MIGRATION ---
+    const DEPARTMENTS = [
+      'Administration', 'Finance', 'IT', 'Legal', 'Training', 'Hostel', 'Mess', 
+      'HR', 'Security', 'Engineering', 'Procurement', 'Maintenance', 'Public Relations', 'Store'
+    ];
+    const REGIONS = ['Ahmedabad HQ', 'Region West', 'Region North', 'Region South', 'Region East'];
+
+    const OFFICERS_DB = {
+      'Administration': [
+        { name: 'Diana Chen', role: 'Chief Human Resources Officer (CHRO)', email: 'diana.chen@vanguard.gov.in', avatar: 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=150', region: 'Ahmedabad HQ' },
+        { name: 'Rohan Sharma', role: 'Senior Administrative Officer', email: 'rohan.sharma@vanguard.gov.in', avatar: 'https://images.unsplash.com/photo-1560250097-0b93528c311a?w=150', region: 'Region West' }
+      ],
+      'Finance': [
+        { name: 'Amit Patel', role: 'Controller of Accounts', email: 'amit.patel@vanguard.gov.in', avatar: 'https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?w=150', region: 'Ahmedabad HQ' },
+        { name: 'Meera Deshmukh', role: 'Senior Financial Analyst', email: 'meera.d@vanguard.gov.in', avatar: 'https://images.unsplash.com/photo-1580489944761-15a19d654956?w=150', region: 'Region South' }
+      ],
+      'IT': [
+        { name: 'Sanjay Kumar', role: 'Chief Technology Officer (CTO)', email: 'sanjay.kumar@vanguard.gov.in', avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150', region: 'Ahmedabad HQ' },
+        { name: 'Aditya Rao', role: 'Lead System Architect', email: 'aditya.r@vanguard.gov.in', avatar: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=150', region: 'Region North' }
+      ],
+      'Legal': [
+        { name: 'Rajesh Nair', role: 'General Counsel', email: 'rajesh.nair@vanguard.gov.in', avatar: 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=150', region: 'Ahmedabad HQ' },
+        { name: 'Priya Joshi', role: 'Legal Audit Director', email: 'priya.joshi@vanguard.gov.in', avatar: 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=150', region: 'Region East' }
+      ],
+      'Training': [
+        { name: 'Col. Vikrant Singh', role: 'Director of Training', email: 'vikrant.s@vanguard.gov.in', avatar: 'https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=150', region: 'Region North' }
+      ],
+      'Hostel': [
+        { name: 'Savita Patil', role: 'Chief Warden & Housing Manager', email: 'savita.patil@vanguard.gov.in', avatar: 'https://images.unsplash.com/photo-1551836022-d5d88e9218df?w=150', region: 'Ahmedabad HQ' }
+      ],
+      'Mess': [
+        { name: 'Karan Malhotra', role: 'Catering In-charge', email: 'karan.m@vanguard.gov.in', avatar: 'https://images.unsplash.com/photo-1492562080023-ab3db95bfbce?w=150', region: 'Region West' }
+      ],
+      'HR': [
+        { name: 'Neha Gupta', role: 'HR Recruitment Specialist', email: 'neha.g@vanguard.gov.in', avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150', region: 'Region South' }
+      ],
+      'Security': [
+        { name: 'Maj. Gen. Dalbir Singh', role: 'Chief Security Officer', email: 'dalbir.s@vanguard.gov.in', avatar: 'https://images.unsplash.com/photo-1519345182560-3f2917c472ef?w=150', region: 'Ahmedabad HQ' }
+      ],
+      'Engineering': [
+        { name: 'Sarah Lin', role: 'Vice President of Product & Engineering', email: 'sarah.lin@vanguard.gov.in', avatar: 'https://images.unsplash.com/photo-1567532939604-b6b5b0db2604?w=150', region: 'Ahmedabad HQ' }
+      ],
+      'Procurement': [
+        { name: 'Vikram Sethi', role: 'Director of Procurement & Stores', email: 'vikram.sethi@vanguard.gov.in', avatar: 'https://images.unsplash.com/photo-1542909168-82c3e7fdca5c?w=150', region: 'Region East' }
+      ],
+      'Maintenance': [
+        { name: 'Ramesh Solanki', role: 'Chief Facilities Engineer', email: 'ramesh.s@vanguard.gov.in', avatar: 'https://images.unsplash.com/photo-1556157382-97eda2d62296?w=150', region: 'Region West' }
+      ],
+      'Public Relations': [
+        { name: 'Shalini Sharma', role: 'Director of Communications', email: 'shalini.s@vanguard.gov.in', avatar: 'https://images.unsplash.com/photo-1594744803329-e58b31de215f?w=150', region: 'Ahmedabad HQ' }
+      ],
+      'Store': [
+        { name: 'Anupama Iyer', role: 'Inventory Control Officer', email: 'anupama.i@vanguard.gov.in', avatar: 'https://images.unsplash.com/photo-1544717305-2782549b5136?w=150', region: 'Region South' }
+      ]
+    };
+
+    // --- APPLICATION STATE ---
+    let currentUser = null;
+    let activeTab = 'overview';
+    let activeMultiplier = 1.0;
+    let activeTargetKpi = 'mrr';
+
+    // Seed core state arrays
+    const rawKpis = [
+      { id: 'mrr', label: 'Monthly Recurring Revenue', val: 1248500, unit: '$', change: '+14.2%', trend: 'up' },
+      { id: 'cac', label: 'Customer Acquisition Cost', val: 420, unit: '$', change: '-8.5%', trend: 'down' },
+      { id: 'ltv', label: 'Customer Lifetime Value', val: 15120, unit: '$', change: '+18.4%', trend: 'up' },
+      { id: 'runway', label: 'Cash Runway', val: 22, unit: ' Mo', change: '+3.5 mo', trend: 'up' },
+      { id: 'nps', label: 'Net Promoter Score', val: 74, unit: '', change: '+3.0', trend: 'up' },
+      { id: 'churn', label: 'Logo Churn Rate', val: 0.82, unit: '%', change: '-0.12%', trend: 'down' }
+    ];
+
+    const strategicObjectives = [
+      { id: 'obj-1', title: 'Complete expansion into EU-West market and launch Dublin data center', owner: 'Marcus Vance (VP Infra)', progress: 85, status: 'on-track', dueDate: '2026-09-30' },
+      { id: 'obj-2', title: 'Achieve $15M ARR run-rate milestone ahead of Q4 board review', owner: 'Elena Rostova (VP Sales)', progress: 78, status: 'on-track', dueDate: '2026-11-15' },
+      { id: 'obj-3', title: 'Refactor core AI ingestion pipeline to reduce infrastructure cost by 30%', owner: 'Sanjay Kumar (CTO)', progress: 42, status: 'at-risk', dueDate: '2026-08-31' },
+      { id: 'obj-4', title: 'Launch Enterprise Security Suite (SAML, SOC-2 compliance)', owner: 'Sarah Lin (VP Product)', progress: 95, status: 'on-track', dueDate: '2026-07-25' }
+    ];
+
+    const logs = [
+      { id: 'log-1', timestamp: '2026-07-06 01:45', category: 'board', message: 'Q2 CEO Board Deck draft shared with executive committee for review.', severity: 'medium' },
+      { id: 'log-2', timestamp: '2026-07-05 18:30', category: 'financial', message: 'Enterprise wire payment of $240,000 received from Lockheed Martin.', severity: 'low' },
+      { id: 'log-3', timestamp: '2026-07-05 14:12', category: 'hr', message: 'Offer accepted by Sarah Jenkins (Senior Director of Enterprise Sales).', severity: 'medium' },
+      { id: 'log-4', timestamp: '2026-07-03 11:05', category: 'strategic', message: 'Alert: Refactor core AI ingestion pipeline objective marked "at-risk".', severity: 'high' }
+    ];
+
+    const kpiConfigs = [
+      { id: 'cfg-1', name: 'Administrative Processing Latency', department: 'Administration', owner: 'Diana Chen (CHRO)', formula: 'Sum(Close Time - Open Time) / Count(Total Files)', target: '≤ 4.5 Days', weightage: 25, status: 'Active' },
+      { id: 'cfg-2', name: 'Disbursed Budget Compliance Index', department: 'Finance', owner: 'Amit Patel (Controller)', formula: '(Total spent / Allocated Baseline) * 100', target: '85.0% - 95.0%', weightage: 30, status: 'Active' },
+      { id: 'cfg-3', name: 'Infrastructure Service Uptime', department: 'IT', owner: 'Sanjay Kumar (CTO)', formula: '(Available server minutes / Total Minutes) * 100', target: '≥ 99.95%', weightage: 25, status: 'Active' },
+      { id: 'cfg-4', name: 'Statutory Legal SLA Resolution Rate', department: 'Legal', owner: 'Rajesh Nair (Counsel)', formula: '(Resolved within 10 Days / Case Inquiries) * 100', target: '100%', weightage: 20, status: 'Pending Approval' }
+    ];
+
+    const agendaTimeline = [
+      { time: '10:00 - 10:15', topic: 'Overview Cockpit Alignment & Q2 Review', presenter: 'Diana Chen (CHRO)', duration: '15 mins', status: 'Completed' },
+      { time: '10:15 - 10:45', topic: 'IT Infrastructure & Digital Cabinet Transition', presenter: 'Sanjay Kumar (CTO)', duration: '30 mins', status: 'Ongoing' },
+      { time: '10:45 - 11:30', topic: 'Budget Audits & Disbursement Latency Check', presenter: 'Amit Patel (Controller)', duration: '45 mins', status: 'Pending' }
+    ];
+
+    const ragList = [
+      { department: 'IT', indicator: 'green', metric: 'Digital Server SLA Uptime', actual: '99.98%', target: '≥ 99.95%' },
+      { department: 'Finance', indicator: 'amber', metric: 'Disbursement compliance', actual: '81.2%', target: '≥ 85.0%' },
+      { department: 'Legal', indicator: 'red', metric: 'Case SLA Processing Speed', actual: '6.8 Days', target: '≤ 5.0 Days' }
+    ];
+
+    const boardComments = [
+      { author: 'Amit Patel (Finance)', text: 'We are restructuring procurement capital to offset our amber rating.', time: '10m ago' }
+    ];
+
+    const budgetAllocation = { 'R&D': 35, 'Sales': 25, 'G&A': 15, 'Operations': 15, 'Talent': 10 };
+
+    const teamOkrs = [
+      { sector: 'Product', objective: 'Deliver unmatched security trust and seamless enterprise workflows', progress: 74, results: ['SOC-2 certified (100% done)', 'Deploy custom SAML checks (90%)', 'Reduce mobile crash rate < 0.05%'] },
+      { sector: 'Sales', objective: 'Accelerate North America Enterprise expansion', progress: 81, results: ['Secure 12 Tier-1 corporate contracts (10 done)', 'Increase expansion NDR to 120%', 'Reduce sales cycle duration to 30 days'] }
+    ];
+
+    const leadPings = [
+      { name: 'Diana Chen', role: 'CHRO', code: 'PING_HR' },
+      { name: 'Amit Patel', role: 'Accounts', code: 'PING_FINANCE' },
+      { name: 'Sanjay Kumar', role: 'CTO', code: 'PING_IT' }
+    ];
+
+    // --- CHART INSTANCE STORE ---
+    let activeCharts = {};
+
+    // --- ACTIVITY UTILITY ---
+    function addLog(msg, cat, sev) {
+      const now = new Date().toISOString().replace('T', ' ').substring(0, 16);
+      logs.unshift({ id: `log-${Date.now()}`, timestamp: now, category: cat, message: msg, severity: sev });
+      renderLogs();
+    }
+
+    // --- UTILITIES FOR COMPUTED FIELDS ---
+    function getDepartmentPerformanceData(dept, region) {
+      const hash = (dept.length + region.length) % 10;
+      const baseTarget = 85 + (hash % 3) * 4;
+      const baseActual = baseTarget - 3 - (hash % 5) + (hash % 2) * 4;
+      const status = baseActual < baseTarget - 8 ? 'red' : baseActual < baseTarget ? 'amber' : 'green';
+      
+      const kpis = [
+        { name: 'Task Compliance Rate', actual: `${baseActual.toFixed(1)}%`, target: `${baseTarget}%`, status, desc: 'Statutory mandates executed within prescribed SLA.', weight: '30%' },
+        { name: 'Budget Allocation Spent', actual: `${(70 + (hash * 2.3)).toFixed(1)}%`, target: '85.0%', status: 'green', desc: 'Financial disbursement rate vs baseline.', weight: '25%' },
+        { name: 'Resource Deployment Index', actual: `${(90 + (hash * 0.9)).toFixed(1)}/100`, target: '95/100', status: 'green', desc: 'Manpower and equipment audit score.', weight: '20%' },
+        { name: 'Average Resolution Time', actual: `${(4.2 + (hash * 0.4)).toFixed(1)} Days`, target: '5.0 Days', status: 'green', desc: 'Avg duration to process complaints.', weight: '25%' }
+      ];
+      
+      const chartData = [
+        { month: 'Jan', actual: baseActual - 5, target: baseTarget },
+        { month: 'Feb', actual: baseActual - 2, target: baseTarget },
+        { month: 'Mar', actual: baseActual - 4, target: baseTarget },
+        { month: 'Apr', actual: baseActual + 1, target: baseTarget },
+        { month: 'May', actual: baseActual + 3, target: baseTarget },
+        { month: 'Jun', actual: baseActual, target: baseTarget }
+      ];
+
+      return { kpis, chartData };
+    }
+
+    function getStaffSpecificMetrics(name) {
+      const hash = name.length % 5;
+      const rating = 4.2 + (hash * 0.18);
+      const sla = 88 + (hash * 2.5);
+      const ragStatus = rating >= 4.7 ? 'green' : rating >= 4.4 ? 'amber' : 'red';
+      
+      const kpis = [
+        { label: 'Rating Index', value: `${rating.toFixed(2)} / 5.0`, status: ragStatus, desc: 'Weighted average evaluation audit.' },
+        { label: 'SLA Task Execution', value: `${sla.toFixed(1)}%`, status: 'green', desc: 'Completed files within compliance.' },
+        { label: 'Files Dispatched', value: `${35 + hash}/${40 + hash}`, status: 'green', desc: 'Ratio of officially signed records.' },
+        { label: 'Accuracy Score', value: `${(95 + hash).toFixed(1)}%`, status: 'green', desc: 'Precision checklist compliance.' }
+      ];
+
+      const chartData = [
+        { month: 'Feb', accuracy: 91 + hash, sla: 84 + hash },
+        { month: 'Mar', accuracy: 93 + hash, sla: 87 + hash },
+        { month: 'Apr', accuracy: 92 + hash, sla: 85 + hash },
+        { month: 'May', accuracy: 96 + hash, sla: 90 + hash },
+        { month: 'Jun', accuracy: 95 + hash, sla: 89 + hash },
+        { month: 'Jul', accuracy: 97 + hash, sla: 92 + hash }
+      ];
+
+      const skillMatrix = {
+        labels: ['Policy', 'SLA Speed', 'Accuracy', 'Budget Control', 'Teamwork', 'Crisis Handling'],
+        values: [80 + hash * 3, 75 + hash * 4, 90 + hash * 2, 85 + hash * 3, 70 + hash * 4, 85 + hash * 2]
+      };
+
+      return { kpis, chartData, skillMatrix, rating, ragStatus };
+    }
+
+    // --- DOM INITIALIZERS ---
+    function initSidebar() {
+      const navItems = [
+        { tab: 'overview', icon: 'layout-dashboard', label: 'Overview Cockpit' },
+        { tab: 'reports', icon: 'file-text', label: 'Reports' },
+        { tab: 'analytics', icon: 'trending-up', label: 'Analytics' },
+        { tab: 'insights', icon: 'sparkles', label: 'AI Insights' },
+        { tab: 'notifications', icon: 'bell', label: 'Notifications' },
+        { tab: 'leaderboard', icon: 'trophy', label: 'Leaderboard' },
+        { tab: 'mobile', icon: 'smartphone', label: 'Mobile View' },
+        { tab: 'department', icon: 'building-2', label: 'Department' },
+        { tab: 'employee', icon: 'user-check', label: 'Employee Hub' },
+        { tab: 'kpimgmt', icon: 'sliders', label: 'KPI Settings' },
+        { tab: 'monthlyreview', icon: 'clipboard-check', label: 'Monthly Board' },
+        { tab: 'financials', icon: 'bar-chart-3', label: 'Financials' },
+        { tab: 'team', icon: 'users', label: 'Team OKRs' },
+        { tab: 'strategy', icon: 'target', label: 'Strategy Objectives' },
+        { tab: 'activity', icon: 'history', label: 'Audit Trail & Logs' }
+      ];
+
+      const navEl = document.getElementById('sidebar-nav');
+      navEl.innerHTML = navItems.map(item => `
+        <button data-tab="${item.tab}" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-slate-400 hover:text-white hover:bg-white/5 transition-all cursor-pointer font-medium text-xs border-none bg-transparent">
+          <i data-lucide="${item.icon}" class="w-4 h-4 text-emerald-400/80"></i>
+          <span>${item.label}</span>
+        </button>
+      `).join('');
+
+      navEl.querySelectorAll('button').forEach(btn => {
+        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+      });
+    }
+
+    function switchTab(tabId) {
+      activeTab = tabId;
+      document.querySelectorAll('.tab-pane').forEach(el => el.classList.add('hidden'));
+      document.getElementById(`tab-${tabId}`).classList.remove('hidden');
+
+      // Update sidebar active styling
+      document.querySelectorAll('#sidebar-nav button').forEach(btn => {
+        const isActive = btn.dataset.tab === tabId;
+        btn.classList.toggle('bg-emerald-500/10', isActive);
+        btn.classList.toggle('text-white', isActive);
+        btn.classList.toggle('font-semibold', isActive);
+        btn.classList.toggle('text-slate-400', !isActive);
+      });
+
+      // Update Header Title
+      const titles = {
+        overview: 'Overview Cockpit', reports: 'Executive Reports & Audits', analytics: 'Deep Performance Analytics',
+        insights: 'Vanguard AI Insights', notifications: 'Government Alert Center', leaderboard: 'Vanguard Leadership Board',
+        mobile: 'GPIP Mobile Interface', department: 'Department Performance', employee: 'Employee Portfolio',
+        kpimgmt: 'KPI Management Settings', monthlyreview: 'Monthly Boardroom', financials: 'Financial Performance Tab',
+        team: 'Team & OKRs Dashboard', strategy: 'Strategy Objectives Map', activity: 'Audit Trail Log Ledger'
+      };
+      document.getElementById('header-title').innerText = titles[tabId] || 'Vanguard performance';
+
+      // Re-render corresponding visual components
+      renderTabComponents(tabId);
+      lucide.createIcons();
+    }
+
+    // --- SCREEN RENDER MANAGER ---
+    function renderTabComponents(tabId) {
+      if (tabId === 'overview') renderOverviewCockpit();
+      else if (tabId === 'reports') renderReports();
+      else if (tabId === 'analytics') renderAnalytics();
+      else if (tabId === 'insights') renderInsights();
+      else if (tabId === 'notifications') renderNotifications();
+      else if (tabId === 'leaderboard') renderLeaderboard();
+      else if (tabId === 'mobile') renderMobileView();
+      else if (tabId === 'department') renderDepartmentDashboard();
+      else if (tabId === 'employee') renderEmployeeDashboard();
+      else if (tabId === 'kpimgmt') renderKPIMgmt();
+      else if (tabId === 'monthlyreview') renderMonthlyReview();
+      else if (tabId === 'financials') renderFinancials();
+      else if (tabId === 'team') renderTeamOKRs();
+      else if (tabId === 'strategy') renderStrategy();
+      else if (tabId === 'activity') renderLogs();
+    }
+
+    // --- TAB: OVERVIEW COCKPIT ---
+    function renderOverviewCockpit() {
+      const kpisGrid = document.getElementById('overview-kpis-grid');
+      kpisGrid.innerHTML = rawKpis.map(k => {
+        let val = k.val;
+        if (k.id === activeTargetKpi) {
+          val = Math.round(val * activeMultiplier);
+        }
+        const valString = k.unit === '$' ? `$${val.toLocaleString()}` : `${val}${k.unit}`;
+        const isUp = k.trend === 'up';
+        return `
+          <div class="p-6 rounded-2xl bg-white/5 border border-white/8 hover:bg-white/10 transition-all space-y-3">
+            <div class="flex justify-between items-start">
+              <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider font-mono">${k.label}</span>
+              <span class="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded ${isUp ? 'bg-emerald-500/10 text-emerald-400' : 'bg-rose-500/10 text-rose-400'}">${k.change}</span>
+            </div>
+            <p class="text-2xl font-bold font-mono tracking-tight text-white">${valString}</p>
+            <div class="w-full bg-white/5 rounded-full h-1">
+              <div class="bg-emerald-500 h-1 rounded-full" style="width: 70%"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('overview-strategic-list').innerHTML = strategicObjectives.map(obj => `
+        <div class="p-4 rounded-xl border border-white/5 bg-slate-900/40 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div class="space-y-1">
+            <h4 class="text-xs font-semibold text-white">${obj.title}</h4>
+            <p class="text-[10px] text-slate-400 font-mono">Owner: ${obj.owner} | Due: ${obj.dueDate}</p>
+          </div>
+          <div class="flex items-center gap-3 min-w-[120px]">
+            <div class="flex-1 bg-white/10 rounded-full h-1.5 overflow-hidden">
+              <div class="bg-emerald-500 h-1.5 rounded-full" style="width: ${obj.progress}%"></div>
+            </div>
+            <span class="text-xs font-mono font-bold text-white">${obj.progress}%</span>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // --- TAB: DEPARTMENT DASHBOARD ---
+    let firstDeptRender = true;
+    function renderDepartmentDashboard() {
+      const sectorSelect = document.getElementById('dept-sector-select');
+      const regionSelect = document.getElementById('dept-region-select');
+
+      if (firstDeptRender) {
+        sectorSelect.innerHTML = DEPARTMENTS.map(d => `<option value="${d}">${d}</option>`).join('');
+        regionSelect.innerHTML = REGIONS.map(r => `<option value="${r}">${r}</option>`).join('');
+        
+        const updateDeptInfo = () => {
+          const { kpis, chartData } = getDepartmentPerformanceData(sectorSelect.value, regionSelect.value);
+          document.getElementById('dept-kpi-cards').innerHTML = kpis.map(k => {
+            const isRed = k.status === 'red';
+            const isAmber = k.status === 'amber';
+            const flag = isRed ? 'bg-rose-500/10 text-rose-400' : isAmber ? 'bg-amber-500/10 text-amber-400' : 'bg-emerald-500/10 text-emerald-400';
+            return `
+              <div class="p-5 rounded-2xl bg-white/5 border border-white/8">
+                <div class="flex justify-between items-start">
+                  <span class="text-[9px] font-bold text-slate-400 uppercase tracking-wider font-mono">${k.name}</span>
+                  <span class="text-[8px] font-mono px-1.5 py-0.5 rounded ${flag}">${k.status.toUpperCase()}</span>
+                </div>
+                <p class="text-xl font-bold font-mono text-white mt-2">${k.actual}</p>
+                <p class="text-[10px] text-slate-400 mt-1">Target: ${k.target} | Weight: ${k.weight}</p>
+              </div>
+            `;
+          }).join('');
+
+          // Draw Chart
+          if (activeCharts.dept) activeCharts.dept.destroy();
+          const ctx = document.getElementById('chart-department').getContext('2d');
+          activeCharts.dept = new Chart(ctx, {
+            type: 'line',
+            data: {
+              labels: chartData.map(c => c.month),
+              datasets: [
+                { label: 'Actual Compliance', data: chartData.map(c => c.actual), borderColor: '#34d399', backgroundColor: 'rgba(52, 211, 153, 0.1)', fill: true, tension: 0.3 },
+                { label: 'Target Compliance', data: chartData.map(c => c.target), borderColor: '#6366f1', borderDash: [4, 4], fill: false, tension: 0.1 }
+              ]
+            },
+            options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { grid: { color: 'rgba(255,255,255,0.05)' } } } }
+          });
+        };
+
+        sectorSelect.addEventListener('change', updateDeptInfo);
+        regionSelect.addEventListener('change', updateDeptInfo);
+        firstDeptRender = false;
+      }
+
+      sectorSelect.dispatchEvent(new Event('change'));
+
+      // Render Static Comments
+      document.getElementById('dept-comments-list').innerHTML = [
+        { author: 'Sanjay Kumar', text: 'IT security baseline is audited across regions.', time: '2h ago' }
+      ].map(c => `
+        <div class="p-2 bg-white/5 rounded-lg border border-white/5 space-y-0.5">
+          <div class="flex justify-between text-[9px] text-slate-400"><strong>${c.author}</strong> <span>${c.time}</span></div>
+          <p class="text-[11px] text-slate-300 italic">"${c.text}"</p>
+        </div>
+      `).join('');
+    }
+
+    // --- TAB: EMPLOYEE PORTFOLIO ---
+    let firstEmpRender = true;
+    function renderEmployeeDashboard() {
+      const empDept = document.getElementById('emp-dept-select');
+      const empOfficer = document.getElementById('emp-officer-select');
+
+      if (firstEmpRender) {
+        empDept.innerHTML = DEPARTMENTS.map(d => `<option value="${d}">${d}</option>`).join('');
+        
+        empDept.addEventListener('change', () => {
+          const list = OFFICERS_DB[empDept.value] || [];
+          empOfficer.innerHTML = list.map(o => `<option value="${o.name}">${o.name}</option>`).join('');
+          empOfficer.dispatchEvent(new Event('change'));
+        });
+
+        empOfficer.addEventListener('change', () => {
+          const staffList = OFFICERS_DB[empDept.value] || [];
+          const staffObj = staffList.find(s => s.name === empOfficer.value);
+          if (!staffObj) return;
+
+          const { kpis, chartData, skillMatrix, rating, ragStatus } = getStaffSpecificMetrics(staffObj.name);
+
+          // Update Profile Identity Passport Card
+          document.getElementById('emp-profile-card').innerHTML = `
+            <img src="${staffObj.avatar}" class="w-16 h-16 rounded-xl object-cover ring-2 ring-white/10" alt="avatar">
+            <div class="space-y-1 flex-1">
+              <h4 class="text-base font-bold text-white flex items-center gap-2">${staffObj.name} <span class="text-[9px] font-mono font-bold bg-emerald-500/15 border border-emerald-500/20 text-emerald-400 px-1.5 py-0.5 rounded">RAG: ${ragStatus.toUpperCase()}</span></h4>
+              <p class="text-xs text-emerald-400 font-medium">${staffObj.role}</p>
+              <p class="text-[10px] text-slate-400">${staffObj.email} | ${staffObj.region}</p>
+            </div>
+            <div class="p-3 bg-white/5 border border-white/10 rounded-xl flex items-center gap-2">
+              <i data-lucide="award" class="w-5 h-5 text-emerald-400"></i>
+              <div>
+                <span class="block text-[8px] uppercase tracking-wider text-slate-400 font-bold">Appraisal score</span>
+                <span class="text-sm font-bold text-white font-mono">${rating.toFixed(2)} / 5.0</span>
+              </div>
+            </div>
+          `;
+
+          // Update metrics
+          document.getElementById('emp-kpis-grid').innerHTML = kpis.map(k => `
+            <div class="p-4 bg-white/5 border border-white/8 rounded-2xl">
+              <span class="text-[9px] font-bold text-slate-400 uppercase tracking-wider font-mono">${k.label}</span>
+              <p class="text-lg font-bold font-mono text-white mt-1">${k.value}</p>
+              <p class="text-[10px] text-slate-400 mt-0.5">${k.desc}</p>
+            </div>
+          `).join('');
+
+          // Update Line Trend
+          if (activeCharts.empTrend) activeCharts.empTrend.destroy();
+          const ctxLine = document.getElementById('chart-employee-trend').getContext('2d');
+          activeCharts.empTrend = new Chart(ctxLine, {
+            type: 'line',
+            data: {
+              labels: chartData.map(c => c.month),
+              datasets: [
+                { label: 'Quality Accuracy', data: chartData.map(c => c.accuracy), borderColor: '#34d399', fill: false, tension: 0.1 },
+                { label: 'SLA Speed Rate', data: chartData.map(c => c.sla), borderColor: '#6366f1', fill: false, tension: 0.1 }
+              ]
+            },
+            options: { responsive: true, maintainAspectRatio: false, scales: { y: { grid: { color: 'rgba(255,255,255,0.05)' } } } }
+          });
+
+          // Update Radar Competency Chart
+          if (activeCharts.empRadar) activeCharts.empRadar.destroy();
+          const ctxRadar = document.getElementById('chart-employee-radar').getContext('2d');
+          activeCharts.empRadar = new Chart(ctxRadar, {
+            type: 'radar',
+            data: {
+              labels: skillMatrix.labels,
+              datasets: [{ label: staffObj.name, data: skillMatrix.values, borderColor: '#34d399', backgroundColor: 'rgba(52, 211, 153, 0.1)' }]
+            },
+            options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { r: { grid: { color: 'rgba(255,255,255,0.08)' }, angleLines: { color: 'rgba(255,255,255,0.08)' } } } }
+          });
+
+          lucide.createIcons();
+        });
+
+        firstEmpRender = false;
+      }
+
+      empDept.dispatchEvent(new Event('change'));
+    }
+
+    // --- TAB: KPI CONFIGURATION ---
+    function renderKPIMgmt() {
+      const sumWeight = kpiConfigs.reduce((s, k) => s + k.weightage, 0);
+      const weightAlert = document.getElementById('kpi-weight-alert');
+      if (sumWeight !== 100) {
+        weightAlert.className = 'flex justify-between items-center bg-amber-500/10 border border-amber-500/20 text-amber-400 p-4 rounded-xl text-xs gap-3';
+        weightAlert.innerHTML = `
+          <div class="flex items-center gap-2">
+            <i data-lucide="alert-triangle" class="w-4 h-4 shrink-0"></i>
+            <span><strong>Weight Allocation warning:</strong> Combined KPI weight distribution stands at <span class="font-bold underline">${sumWeight}%</span>. GAAP models recommend an aggregate of exactly <strong>100%</strong>.</span>
+          </div>
+        `;
+      } else {
+        weightAlert.className = 'flex justify-between items-center bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 p-4 rounded-xl text-xs gap-3';
+        weightAlert.innerHTML = `
+          <div class="flex items-center gap-2">
+            <i data-lucide="shield-check" class="w-4 h-4 shrink-0"></i>
+            <span><strong>GAAP Compliant:</strong> Aggregate KPI weight values sum up to exactly 100%.</span>
+          </div>
+        `;
+      }
+
+      document.getElementById('kpi-cfg-stats').innerHTML = `
+        <div class="p-4 rounded-xl bg-white/5 border border-white/8">
+          <span class="text-[9px] uppercase tracking-wider text-slate-400 font-bold font-mono">Total Targets</span>
+          <p class="text-2xl font-mono font-bold text-white mt-1">${kpiConfigs.length}</p>
+        </div>
+        <div class="p-4 rounded-xl bg-white/5 border border-white/8">
+          <span class="text-[9px] uppercase tracking-wider text-slate-400 font-bold font-mono">Active Mandates</span>
+          <p class="text-2xl font-mono font-bold text-emerald-400 mt-1">${kpiConfigs.filter(k => k.status === 'Active').length}</p>
+        </div>
+        <div class="p-4 rounded-xl bg-white/5 border border-white/8">
+          <span class="text-[9px] uppercase tracking-wider text-slate-400 font-bold font-mono">Pending Votes</span>
+          <p class="text-2xl font-mono font-bold text-indigo-400 mt-1">${kpiConfigs.filter(k => k.status === 'Pending Approval').length}</p>
+        </div>
+        <div class="p-4 rounded-xl bg-white/5 border border-white/8">
+          <span class="text-[9px] uppercase tracking-wider text-slate-400 font-bold font-mono">Aggregate Weight</span>
+          <p class="text-2xl font-mono font-bold text-white mt-1">${sumWeight}%</p>
+        </div>
+      `;
+
+      renderKPIList();
+    }
+
+    function renderKPIList() {
+      const searchVal = document.getElementById('kpi-cfg-search').value.toLowerCase();
+      const filtered = kpiConfigs.filter(k => k.name.toLowerCase().includes(searchVal) || k.formula.toLowerCase().includes(searchVal));
+
+      document.getElementById('kpi-cfg-table-body').innerHTML = filtered.map(k => {
+        const flag = k.status === 'Active' ? 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/20' : 'bg-white/5 text-slate-400 border border-white/10';
+        return `
+          <tr class="hover:bg-white/2 transition-all">
+            <td class="p-4 font-semibold text-white space-y-0.5 max-w-xs">
+              <p>${k.name}</p>
+              <p class="text-[9px] text-slate-400 font-mono italic break-all">Formula: ${k.formula}</p>
+            </td>
+            <td class="p-4"><span class="bg-white/5 px-2 py-0.5 rounded text-white/80 border border-white/5">${k.department}</span></td>
+            <td class="p-4 text-slate-300">${k.owner}</td>
+            <td class="p-4 font-mono font-bold text-white">${k.target}</td>
+            <td class="p-4 font-mono text-slate-400">Weight: <strong class="text-emerald-400">${k.weightage}%</strong></td>
+            <td class="p-4"><span class="text-[9px] font-mono font-bold uppercase px-2 py-0.5 rounded ${flag}">${k.status}</span></td>
+            <td class="p-4 text-right whitespace-nowrap">
+              ${k.status === 'Pending Approval' ? `
+                <button onclick="approveKpi('${k.id}')" class="px-2 py-1 rounded bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-[10px] border-none cursor-pointer">Approve</button>
+              ` : ''}
+              <button onclick="purgeKpi('${k.id}')" class="p-1 text-slate-500 hover:text-rose-400 border-none bg-transparent cursor-pointer"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+      lucide.createIcons();
+    }
+
+    window.approveKpi = (id) => {
+      const kpi = kpiConfigs.find(k => k.id === id);
+      if (kpi) {
+        kpi.status = 'Active';
+        addLog(`KPI directive approved: "${kpi.name}" published for sector ${kpi.department}.`, 'board', 'medium');
+        renderKPIMgmt();
+      }
+    };
+
+    window.purgeKpi = (id) => {
+      const idx = kpiConfigs.findIndex(k => k.id === id);
+      if (idx !== -1) {
+        const name = kpiConfigs[idx].name;
+        if (confirm(`Purge KPI: "${name}"?`)) {
+          kpiConfigs.splice(idx, 1);
+          addLog(`KPI Configuration purged from ledger: "${name}".`, 'strategic', 'high');
+          renderKPIMgmt();
+        }
+      }
+    };
+
+    // --- TAB: MONTHLY PERFORMANCE REVIEW BOARDROOM ---
+    let boardReviewSigned = false;
+    function renderMonthlyReview() {
+      // Timeline Agenda
+      document.getElementById('agenda-timeline-list').innerHTML = agendaTimeline.map(item => {
+        const isOngoing = item.status === 'Ongoing';
+        const color = isOngoing ? 'bg-emerald-500/10 border-emerald-400/30 text-emerald-400' : 'bg-white/2 border-white/5 text-white';
+        return `
+          <div class="p-3 rounded-xl border flex justify-between items-start gap-4 ${color}">
+            <div class="space-y-0.5">
+              <span class="text-[9px] font-mono text-slate-400">${item.time}</span>
+              <h5 class="font-semibold text-xs">${item.topic}</h5>
+              <p class="text-[9px] text-slate-400">Presenter: ${item.presenter} (${item.duration})</p>
+            </div>
+            <span class="text-[9px] font-mono font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-slate-950/40 border border-white/10">${item.status}</span>
+          </div>
+        `;
+      }).join('');
+
+      // Department statutory RAG Index
+      document.getElementById('rag-indicator-grid').innerHTML = ragList.map(r => {
+        const isRed = r.indicator === 'red';
+        const isAmber = r.indicator === 'amber';
+        const flag = isRed ? 'bg-rose-500/10 text-rose-400 border-rose-500/20' : isAmber ? 'bg-amber-500/10 text-amber-400 border-amber-500/20' : 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20';
+        return `
+          <div class="p-3.5 rounded-xl border border-white/5 bg-slate-900/40 flex justify-between items-start">
+            <div class="space-y-1">
+              <span class="bg-white/5 px-2 py-0.5 rounded text-[9px] font-mono font-bold text-white/85 border border-white/5">${r.department}</span>
+              <h5 class="text-xs font-bold text-white">${r.metric}</h5>
+              <p class="text-[10px] text-slate-400">Target Baseline: ${r.target}</p>
+              <p class="text-[10px] font-mono text-slate-300">Actual Rate: <strong class="text-emerald-400">${r.actual}</strong></p>
+            </div>
+            <span class="text-[9px] font-mono font-bold uppercase px-2 py-0.5 rounded ${flag}">${r.indicator}</span>
+          </div>
+        `;
+      }).join('');
+
+      // Board comments list
+      document.getElementById('boardroom-comments-list').innerHTML = boardComments.map(c => `
+        <div class="p-2.5 bg-white/5 border border-white/5 rounded-xl space-y-0.5">
+          <div class="flex justify-between text-[9px] text-slate-400"><strong>${c.author}</strong> <span>${c.time}</span></div>
+          <p class="italic text-slate-300">"${c.text}"</p>
+        </div>
+      `).join('');
+
+      // Signoff button
+      const btn = document.getElementById('seal-review-btn');
+      if (boardReviewSigned) {
+        btn.outerHTML = `
+          <div class="w-full bg-emerald-500/15 border border-emerald-500/20 py-3 rounded-xl flex items-center justify-center gap-2 text-emerald-400 font-mono text-xs font-bold uppercase">
+            <i data-lucide="check-circle" class="w-4 h-4"></i> SEALED & VALIDATED BY CABINET BOARD
+          </div>
+        `;
+      }
+    }
+
+    // --- TAB: FINANCIALS ---
+    let firstFinancialsRender = true;
+    function renderFinancials() {
+      if (firstFinancialsRender) {
+        // Draw multi-metric Area chart
+        const ctx = document.getElementById('chart-financials').getContext('2d');
+        activeCharts.fin = new Chart(ctx, {
+          type: 'line',
+          data: {
+            labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
+            datasets: [
+              { label: 'Revenue ($)', data: [920000, 980000, 1040000, 1120000, 1180000, 1248500], borderColor: '#34d399', backgroundColor: 'rgba(52, 211, 153, 0.05)', fill: true, tension: 0.3 },
+              { label: 'Expenses ($)', data: [740000, 750000, 790000, 810000, 830000, 845000], borderColor: '#f87171', fill: false, tension: 0.1 },
+              { label: 'EBITDA ($)', data: [180000, 230000, 250000, 310000, 350000, 403500], borderColor: '#6366f1', fill: false, tension: 0.2 }
+            ]
+          },
+          options: { responsive: true, maintainAspectRatio: false, scales: { y: { grid: { color: 'rgba(255,255,255,0.05)' } } } }
+        });
+
+        // Initialize Sliders (Normalizer)
+        const budgetContainer = document.getElementById('budget-sliders-container');
+        budgetContainer.innerHTML = Object.entries(budgetAllocation).map(([name, pct]) => `
+          <div class="space-y-1">
+            <div class="flex justify-between items-center text-xs">
+              <span class="font-bold text-slate-300">${name} Sector</span>
+              <span class="font-mono font-bold text-emerald-400" id="slider-val-${name}">${pct}%</span>
+            </div>
+            <input type="range" data-slider="${name}" min="0" max="100" value="${pct}" class="w-full h-1 bg-white/10 rounded appearance-none cursor-pointer accent-emerald-400">
+          </div>
+        `).join('');
+
+        budgetContainer.querySelectorAll('input[type="range"]').forEach(slider => {
+          slider.addEventListener('input', (e) => {
+            const currentName = e.target.dataset.slider;
+            const targetVal = Number(e.target.value);
+            budgetAllocation[currentName] = targetVal;
+            
+            // Normalize others proportionally to sum 100%
+            const others = Object.keys(budgetAllocation).filter(k => k !== currentName);
+            const remaining = 100 - targetVal;
+            const currentSumOthers = others.reduce((s, k) => s + budgetAllocation[k], 0);
+            
+            others.forEach(k => {
+              if (currentSumOthers > 0) {
+                budgetAllocation[k] = Math.round((budgetAllocation[k] / currentSumOthers) * remaining);
+              } else {
+                budgetAllocation[k] = Math.round(remaining / others.length);
+              }
+              document.getElementById(`slider-val-${k}`).innerText = `${budgetAllocation[k]}%`;
+              document.querySelector(`input[data-slider="${k}"]`).value = budgetAllocation[k];
+            });
+
+            document.getElementById(`slider-val-${currentName}`).innerText = `${targetVal}%`;
+          });
+        });
+
+        // Calculator
+        const revIn = document.getElementById('calc-rev');
+        const expIn = document.getElementById('calc-exp');
+        const updateCalculator = () => {
+          const rev = Number(revIn.value) || 0;
+          const exp = Number(expIn.value) || 0;
+          const ebitda = rev - exp;
+          const margin = rev > 0 ? ((ebitda / rev) * 100).toFixed(1) : '0';
+          document.getElementById('calc-result').innerText = `$${ebitda.toLocaleString()} (${margin}%)`;
+        };
+        revIn.addEventListener('input', updateCalculator);
+        expIn.addEventListener('input', updateCalculator);
+
+        firstFinancialsRender = false;
+      }
+    }
+
+    // --- TAB: TEAM & OKRS ---
+    function renderTeamOKRs() {
+      document.getElementById('team-okr-accordions').innerHTML = teamOkrs.map((okr, idx) => `
+        <div class="p-5 rounded-2xl bg-white/5 border border-white/8 space-y-4">
+          <div class="flex justify-between items-center">
+            <span class="text-[9px] font-mono font-bold text-emerald-400 uppercase tracking-widest bg-emerald-500/10 px-2 py-0.5 rounded">Sector: ${okr.sector}</span>
+            <span class="font-mono text-xs font-bold text-white">Aggregated: ${okr.progress}%</span>
+          </div>
+          <h4 class="text-sm font-bold text-white leading-snug">Objective: ${okr.objective}</h4>
+          <div class="space-y-3 pt-2">
+            ${okr.results.map(r => `
+              <div class="space-y-1">
+                <p class="text-xs text-slate-300">${r}</p>
+                <div class="w-full bg-white/5 rounded-full h-1 overflow-hidden">
+                  <div class="bg-emerald-500 h-1 rounded-full" style="width: 80%"></div>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `).join('');
+
+      // Direct Command roster check-in
+      document.getElementById('lead-roster-list').innerHTML = leadPings.map(l => `
+        <div class="p-3 rounded-xl bg-slate-950/40 border border-white/5 flex items-center justify-between hover:bg-white/2 transition-all">
+          <div>
+            <h5 class="text-xs font-bold text-white">${l.name}</h5>
+            <p class="text-[9px] text-slate-400">${l.role}</p>
+          </div>
+          <button onclick="prefillPing('${l.name}')" class="px-2 py-1 bg-white/5 border border-white/10 hover:bg-emerald-500 hover:text-slate-950 text-slate-300 font-bold text-[10px] rounded transition-all cursor-pointer">Quick Command</button>
+        </div>
+      `).join('');
+    }
+
+    window.prefillPing = (name) => {
+      document.getElementById('lead-ping-text').value = `Cabinet command directive for ${name}: Please audit digital processing latencies and submit report.`;
+    };
+
+    // --- TAB: STRATEGIC OBJECTIVES ---
+    function renderStrategy() {
+      document.getElementById('strategy-grid').innerHTML = strategicObjectives.map(obj => `
+        <div class="p-6 rounded-2xl bg-white/5 border border-white/8 space-y-4 flex flex-col justify-between">
+          <div class="space-y-2">
+            <div class="flex justify-between items-start">
+              <span class="text-[9px] font-mono font-bold bg-emerald-500/15 border border-emerald-500/20 text-emerald-400 px-1.5 py-0.5 rounded uppercase">${obj.status}</span>
+              <span class="text-[10px] text-slate-400 font-mono">Due: ${obj.dueDate}</span>
+            </div>
+            <h4 class="text-xs font-bold text-white leading-snug">${obj.title}</h4>
+            <p class="text-[10px] text-slate-400 font-mono">Assigned Lead: ${obj.owner}</p>
+          </div>
+          
+          <div class="space-y-2 pt-2 border-t border-white/5">
+            <div class="flex justify-between items-center text-[10px] font-mono">
+              <span class="text-slate-400">Roadmap Progress</span>
+              <span class="font-bold text-white">${obj.progress}%</span>
+            </div>
+            <div class="w-full bg-white/5 h-1.5 rounded-full overflow-hidden">
+              <div class="bg-emerald-500 h-1.5 rounded-full" style="width: ${obj.progress}%"></div>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // --- TAB: AUDIT TRAIL LOGS LEDGER ---
+    function renderLogs() {
+      const searchVal = document.getElementById('log-search').value.toLowerCase();
+      const filtered = logs.filter(l => l.message.toLowerCase().includes(searchVal) || l.category.toLowerCase().includes(searchVal));
+
+      document.getElementById('logs-container').innerHTML = filtered.map(l => {
+        let flag = 'bg-white/5 text-slate-400 border border-white/10';
+        if (l.severity === 'high') flag = 'bg-rose-500/15 text-rose-400 border border-rose-500/20';
+        else if (l.severity === 'medium') flag = 'bg-amber-500/15 text-amber-400 border border-amber-500/20';
+        
+        return `
+          <div class="p-3 rounded-xl border border-white/5 bg-slate-950/20 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
+            <div class="space-y-1">
+              <p class="text-slate-100 font-medium">${l.message}</p>
+              <div class="flex gap-3 text-[9px] text-slate-400 font-mono">
+                <span>Timestamp: ${l.timestamp}</span>
+                <span>Category: <strong class="text-emerald-400 uppercase">${l.category}</strong></span>
+              </div>
+            </div>
+            <span class="text-[9px] font-mono font-bold uppercase px-2 py-0.5 rounded ${flag} shrink-0 self-start sm:self-auto">${l.severity}</span>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // ==========================================
+    // --- SIX NEW PAGES DATA & LOGIC MODULES ---
+    // ==========================================
+
+    // --- NEW REPOSITORIES & NOTIFICATION STATE ---
+    const notificationsList = [
+      { id: 'notif-1', category: 'pending', title: 'Pending Approval', message: 'Diana Chen submitted Administrative Processing Latency configuration.', timestamp: '12m ago', severity: 'medium', status: 'unread', action: 'approveKpi', targetId: 'cfg-4' },
+      { id: 'notif-2', category: 'critical', title: 'SLA Overdue', message: 'Legal Sector Case Resolution SLA is overdue by 1.8 Days in Region East.', timestamp: '35m ago', severity: 'high', status: 'unread' },
+      { id: 'notif-3', category: 'target', title: 'Target Achieved', message: 'IT Sector achieved 99.98% Service Uptime in Ahmedabad HQ.', timestamp: '1h ago', severity: 'low', status: 'unread' },
+      { id: 'notif-4', category: 'system', title: 'System Security Log', message: 'Cryptographic seal SHA-VNG applied successfully by General Secretary.', timestamp: '2h ago', severity: 'low', status: 'read' },
+      { id: 'notif-5', category: 'system', title: 'Meeting Reminder', message: 'Cabinet General Assembly scheduled with Dr. Shreya Iyer at 10:45 AM.', timestamp: '3h ago', severity: 'medium', status: 'read' },
+      { id: 'notif-6', category: 'critical', title: 'Escalation Alert', message: 'Financial disbursement latency exceeds safe threshold in Region South.', timestamp: '5h ago', severity: 'high', status: 'read' }
+    ];
+
+    let currentNotifFilter = 'all';
+    let activeMobileScreen = 'dashboard';
+
+    // --- REPORTS TAB ---
+    function renderReports() {
+      // Rankings List
+      const deptRanks = document.getElementById('reports-dept-ranks');
+      const rankedDepts = DEPARTMENTS.map((d, i) => ({
+        name: d,
+        score: 95.8 - (i * 1.6) - (d.length % 3),
+        status: i < 3 ? 'green' : i < 10 ? 'amber' : 'red'
+      })).sort((a, b) => b.score - a.score);
+
+      deptRanks.innerHTML = rankedDepts.map((d, i) => `
+        <div class="flex items-center justify-between p-2 bg-white/2 rounded-lg border border-white/5">
+          <div class="flex items-center gap-2">
+            <span class="font-mono font-bold text-slate-500 w-4">${i + 1}</span>
+            <span class="font-semibold text-white text-xs">${d.name}</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="font-mono text-emerald-400 font-bold">${d.score.toFixed(1)}%</span>
+            <span class="w-2 h-2 rounded-full ${d.status === 'green' ? 'bg-emerald-400' : d.status === 'amber' ? 'bg-amber-400' : 'bg-rose-400'}"></span>
+          </div>
+        </div>
+      `).join('');
+
+      // Regional Compliance Matrix
+      const reportsRegionTable = document.getElementById('reports-region-table');
+      reportsRegionTable.innerHTML = REGIONS.map((r, i) => {
+        const compliance = 94.2 - (i * 2.1);
+        const upVector = (1.5 + (i * 0.4)).toFixed(1);
+        const rag = compliance >= 92 ? 'bg-emerald-500/15 text-emerald-400' : 'bg-amber-500/15 text-amber-400';
+        return `
+          <tr class="hover:bg-white/2">
+            <td class="p-3 text-white font-semibold">${r}</td>
+            <td class="p-3 text-slate-400 text-xs">Statutory File SLA</td>
+            <td class="p-3 text-emerald-400 font-bold">${compliance.toFixed(1)}%</td>
+            <td class="p-3 text-slate-300">+${upVector}%</td>
+            <td class="p-3 text-slate-400 text-xs">${OFFICERS_DB['Administration'][i % 2].name}</td>
+            <td class="p-3"><span class="px-2 py-0.5 rounded text-[9px] font-bold ${rag}">ON TRACK</span></td>
+          </tr>
+        `;
+      }).join('');
+
+      // Trend Chart
+      if (activeCharts.reportsTrend) activeCharts.reportsTrend.destroy();
+      const ctx = document.getElementById('chart-reports-trend').getContext('2d');
+      activeCharts.reportsTrend = new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels: ['Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul'],
+          datasets: [
+            { label: 'SLA Task Compliance', data: [86.5, 88.2, 89.9, 91.4, 93.1, 94.8], borderColor: '#34d399', backgroundColor: 'rgba(52, 211, 153, 0.05)', fill: true, tension: 0.3 },
+            { label: 'Cost-Efficiency Index', data: [78.2, 80.5, 81.1, 84.6, 83.2, 86.4], borderColor: '#818cf8', fill: false, tension: 0.2 }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: { y: { grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { color: '#94a3b8' } }, x: { ticks: { color: '#94a3b8' } } }
+        }
+      });
+    }
+
+    // --- EXPORT SIMULATION ---
+    window.simulateExport = (name, type) => {
+      const extension = type === 'pdf' ? 'pdf' : 'csv';
+      const filename = `Vanguard_${name}_${new Date().toISOString().substring(0,10)}.${extension}`;
+      
+      let dataString = '';
+      if (type === 'pdf') {
+        dataString = `VANGUARD GOVERNMENT PERFORMANCE INDEX PORTFOLIO (GPIP)\n=======================================================\nEXPORT DATE: ${new Date().toLocaleString()}\nREPORT TITLE: ${name.replace(/_/g, ' ')}\n\nAUTHENTIC CABINET-GRADE AUDIT RECORD APPROVED\n`;
+      } else {
+        dataString = `Category,ComplianceScore,Variance,TargetGoal,Owner\nAdministration,94.5%,+2.1%,92.0%,Diana Chen\nFinance,91.2%,+1.5%,90.0%,Amit Patel\nIT,99.8%,+0.5%,99.0%,Sanjay Kumar\nLegal,83.2%,-1.8%,85.0%,Rajesh Nair\n`;
+      }
+
+      const blob = new Blob([dataString], { type: type === 'pdf' ? 'text/plain' : 'text/csv' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = filename;
+      a.click();
+      addLog(`Report successfully exported: "${filename}" downloaded.`, 'system', 'low');
+    };
+
+    // --- ANALYTICS TAB ---
+    let firstAnalyticsInit = true;
+    function renderAnalytics() {
+      const deptSel = document.getElementById('analytics-dept-select');
+      const regionSel = document.getElementById('analytics-region-select');
+
+      if (firstAnalyticsInit) {
+        deptSel.innerHTML = DEPARTMENTS.map(d => `<option value="${d}">${d}</option>`).join('');
+        regionSel.innerHTML = REGIONS.map(r => `<option value="${r}">${r}</option>`).join('');
+
+        const recalculateVariance = () => {
+          const dept = deptSel.value;
+          const region = regionSel.value;
+          const metric = document.getElementById('analytics-metric-select').value;
+          const hash = (dept.length + region.length) % 10;
+          
+          const baseline = 90.0;
+          const actual = baseline - 5 + (hash % 8);
+          const variance = actual - baseline;
+          const isUp = variance >= 0;
+
+          document.getElementById('analytics-variance-list').innerHTML = `
+            <div class="p-3 bg-white/2 border border-white/5 rounded-xl space-y-1">
+              <span class="text-[9px] uppercase tracking-wider text-slate-400 font-bold font-mono">Audited Sector</span>
+              <p class="text-xs font-semibold text-white">${dept} (${region})</p>
+            </div>
+            <div class="p-3 bg-white/2 border border-white/5 rounded-xl space-y-1">
+              <span class="text-[9px] uppercase tracking-wider text-slate-400 font-bold font-mono">Audited Metric</span>
+              <p class="text-xs font-semibold text-indigo-400 uppercase font-mono">${metric}</p>
+            </div>
+            <div class="p-3 bg-white/2 border border-white/5 rounded-xl space-y-1">
+              <span class="text-[9px] uppercase tracking-wider text-slate-400 font-bold font-mono">Baseline Target</span>
+              <p class="text-xs font-semibold font-mono text-white">${baseline.toFixed(1)}%</p>
+            </div>
+            <div class="p-3 bg-white/2 border border-white/5 rounded-xl space-y-1">
+              <span class="text-[9px] uppercase tracking-wider text-slate-400 font-bold font-mono">Audited Actual</span>
+              <p class="text-xs font-semibold font-mono text-emerald-400">${actual.toFixed(1)}%</p>
+            </div>
+            <div class="p-3 rounded-xl border flex justify-between items-center ${isUp ? 'bg-emerald-500/10 border-emerald-500/20 text-emerald-400' : 'bg-rose-500/10 border-rose-500/20 text-rose-400'}">
+              <span class="text-xs font-semibold">Total Variance Offset</span>
+              <span class="font-mono font-bold text-sm">${isUp ? '+' : ''}${variance.toFixed(1)}%</span>
+            </div>
+          `;
+
+          // Redraw line trend
+          if (activeCharts.analyticsTrend) activeCharts.analyticsTrend.destroy();
+          const ctxLine = document.getElementById('chart-analytics-trend').getContext('2d');
+          activeCharts.analyticsTrend = new Chart(ctxLine, {
+            type: 'bar',
+            data: {
+              labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul'],
+              datasets: [
+                { label: 'Baseline Objective Goal', data: [90, 90, 90, 90, 90, 90, 90], borderColor: '#818cf8', borderDash: [5, 5], fill: false, type: 'line', tension: 0.1 },
+                { label: 'Audited Compliance Rate', data: [84 + hash, 85 + hash, 88 + hash, 83 + hash, 89 + hash, 91 + hash, actual], backgroundColor: isUp ? '#34d399' : '#f87171' }
+              ]
+            },
+            options: { responsive: true, maintainAspectRatio: false, scales: { y: { min: 60, max: 100, grid: { color: 'rgba(255,255,255,0.05)' } } } }
+          });
+        };
+
+        deptSel.addEventListener('change', recalculateVariance);
+        regionSel.addEventListener('change', recalculateVariance);
+        document.getElementById('analytics-metric-select').addEventListener('change', recalculateVariance);
+        
+        // Heatmap Cells (5x3 = 15 blocks)
+        const heatmapGrid = document.getElementById('analytics-heatmap-grid');
+        const list = DEPARTMENTS.slice(0, 15);
+        heatmapGrid.innerHTML = list.map((dept, idx) => {
+          const compValue = 98 - (idx * 2) - (dept.length % 4);
+          let intensityColor = 'bg-emerald-500/20 text-emerald-400 border-emerald-500/30';
+          if (compValue < 85) intensityColor = 'bg-rose-500/20 text-rose-400 border-rose-500/30';
+          else if (compValue < 92) intensityColor = 'bg-amber-500/20 text-amber-400 border-amber-500/30';
+
+          return `
+            <button onclick="drilldownHeatmap('${dept}', ${compValue})" class="p-3 text-center rounded-xl border font-mono font-bold text-xs ${intensityColor} hover:scale-105 transition-all cursor-pointer">
+              <span class="block text-[8px] truncate uppercase font-sans text-slate-300 mb-1">${dept}</span>
+              ${compValue.toFixed(0)}%
+            </button>
+          `;
+        }).join('');
+
+        firstAnalyticsInit = false;
+      }
+
+      deptSel.dispatchEvent(new Event('change'));
+    }
+
+    window.drilldownHeatmap = (dept, value) => {
+      const drilldownCard = document.getElementById('analytics-drilldown-card');
+      const RAG = value >= 92 ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20' : value >= 85 ? 'bg-amber-500/10 text-amber-400 border-amber-500/20' : 'bg-rose-500/10 text-rose-400 border-rose-500/20';
+      const staffList = OFFICERS_DB[dept] || [{ name: 'N/A', role: 'Regional Auditor', email: 'audits@vanguard.gov.in', region: 'All' }];
+      
+      drilldownCard.innerHTML = `
+        <div class="flex justify-between items-center border-b border-white/5 pb-2">
+          <h5 class="font-bold text-white uppercase text-xs">${dept} Audit</h5>
+          <span class="px-2 py-0.5 rounded text-[9px] font-mono font-bold border ${RAG}">${value.toFixed(1)}% RAG</span>
+        </div>
+        <div class="space-y-2">
+          <p class="text-[10px] text-slate-400 leading-relaxed">Cabinet assessment confirms target baseline resolution. All ledger transactions audited.</p>
+          <div class="p-2.5 bg-white/2 rounded-lg border border-white/5 space-y-1">
+            <span class="block text-[8px] font-bold text-slate-400 font-mono uppercase">Assigned Auditor</span>
+            <p class="font-semibold text-white">${staffList[0].name}</p>
+            <p class="text-[9px] text-slate-500">${staffList[0].role}</p>
+          </div>
+          <div class="flex items-center justify-between text-[10px] font-mono">
+            <span class="text-slate-400">Ledger Status:</span>
+            <span class="text-emerald-400 font-bold">100% AUDITED</span>
+          </div>
+        </div>
+      `;
+    };
+
+    // --- AI INSIGHTS TAB ---
+    function renderInsights() {
+      // Risk Alerts
+      const alerts = [
+        { id: 'risk-1', title: 'Legal Settlement Corridor Risk', desc: 'Eastern region processing latencies projected to breach 8-day ceiling.', type: 'high', confidence: '94%' },
+        { id: 'risk-2', title: 'IT Node Overcapacity Warning', desc: 'Central database server memory load approaching 91.2% threshold.', type: 'medium', confidence: '81%' }
+      ];
+
+      document.getElementById('ai-risk-alerts-list').innerHTML = alerts.map(a => {
+        const isHigh = a.type === 'high';
+        const flag = isHigh ? 'bg-rose-500/10 text-rose-400 border-rose-500/20' : 'bg-amber-500/10 text-amber-400 border-amber-500/20';
+        return `
+          <div class="p-3.5 rounded-xl border ${flag} space-y-1.5">
+            <div class="flex justify-between items-center text-[10px] font-mono">
+              <span class="uppercase font-bold">${a.title}</span>
+              <span class="underline">Confidence: ${a.confidence}</span>
+            </div>
+            <p class="text-xs text-slate-300 leading-snug">${a.desc}</p>
+          </div>
+        `;
+      }).join('');
+
+      // Root Cause analysis nodes
+      document.getElementById('ai-rca-container').innerHTML = `
+        <div class="flex items-center gap-2 text-xs">
+          <span class="px-2 py-0.5 rounded bg-rose-500/20 text-rose-400 font-bold border border-rose-500/30">ISSUE</span>
+          <span class="text-white font-medium text-xs">Legal resolve SLA delays</span>
+        </div>
+        <div class="h-6 w-0.5 bg-slate-800 ml-4"></div>
+        <div class="flex items-center gap-2 text-xs">
+          <span class="px-2 py-0.5 rounded bg-amber-500/20 text-amber-400 font-bold border border-amber-500/30">CAUSE 1</span>
+          <span class="text-slate-300 text-xs">15% surge in East Region filings</span>
+        </div>
+        <div class="h-6 w-0.5 bg-slate-800 ml-4"></div>
+        <div class="flex items-center gap-2 text-xs">
+          <span class="px-2 py-0.5 rounded bg-indigo-500/20 text-indigo-400 font-bold border border-indigo-500/30">CAUSE 2</span>
+          <span class="text-slate-300 text-xs">Insufficient regional audit liaisons</span>
+        </div>
+      `;
+
+      // Draw predictive forecast chart
+      if (activeCharts.insightsForecast) activeCharts.insightsForecast.destroy();
+      const ctx = document.getElementById('chart-ai-forecast').getContext('2d');
+      activeCharts.insightsForecast = new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels: ['Jul (Audited)', 'Aug (Proj)', 'Sep (Proj)', 'Oct (Proj)'],
+          datasets: [
+            { label: 'Forecast compliance SLA', data: [94.8, 95.1, 96.4, 97.2], borderColor: '#34d399', borderDash: [2, 2], fill: false, tension: 0.1 },
+            { label: 'Risk Corridor Boundary', data: [94.8, 92.5, 91.0, 90.2], borderColor: '#f87171', fill: false, tension: 0.3 }
+          ]
+        },
+        options: { responsive: true, maintainAspectRatio: false, scales: { y: { grid: { color: 'rgba(255,255,255,0.05)' } } } }
+      });
+    }
+
+    window.applyAiSuggestion = (type) => {
+      if (type === 'reallocate') {
+        budgetAllocation['R&D'] = 30;
+        budgetAllocation['Operations'] = 20;
+        addLog('AI strategic recommendation applied: reallocated 5% capital reserves to Operations.', 'strategic', 'medium');
+        alert('AI Memorandum Applied: Reallocated procurement capital offsets to optimize Operational efficiency.');
+      } else {
+        addLog('AI deployment applied: assigned Legal Audit Liaison to Eastern Region South.', 'board', 'medium');
+        alert('AI Mandate Dispatched: Legal liaison dispatched to Ahmedabad HQ Region East.');
+      }
+      renderInsights();
+    };
+
+    // --- AI CHATBOT ENGINE ---
+    window.clearAiChat = () => {
+      document.getElementById('ai-chat-messages').innerHTML = `
+        <div class="flex gap-2">
+          <div class="w-6 h-6 rounded-lg bg-emerald-500/20 flex items-center justify-center shrink-0"><i data-lucide="sparkles" class="w-3.5 h-3.5 text-emerald-400"></i></div>
+          <div class="bg-white/5 p-2.5 rounded-xl max-w-sm text-xs text-slate-300">
+            Welcome to the Vanguard GPIP Cabinet Intelligence Desk. How may I assist your general executive audit today?
+          </div>
+        </div>
+      `;
+      lucide.createIcons();
+    };
+
+    // AI smart reply generator
+    function generateAiSmartReply(query) {
+      const q = query.toLowerCase();
+      let msg = '';
+      if (q.includes('delay') || q.includes('latency') || q.includes('slow')) {
+        msg = `The audited GPIP dataset indicates that the **Legal Sector** currently exhibits the highest latency with an average of **6.8 Days resolution rate** in Region East, which breaches our target baseline of ≤ 5.0 Days. I suggest deploying an audit liaison.`;
+      } else if (q.includes('budget') || q.includes('finance') || q.includes('spend')) {
+        msg = `Our Q2 finance ledger aggregates **$1,248,500 MRR** (+14.2% upward velocity). Budget allocation is currently split: **R&D at 35%**, **Sales at 25%**, and **Operations at 15%**. Our estimated GAAP EBITDA is **$450,000 (30.0% margin)**.`;
+      } else if (q.includes('best') || q.includes('top') || q.includes('leader')) {
+        msg = `Vanguard's star performers for July 2026 are:\n- **Top Sector**: IT (99.98% Service Uptime)\n- **Top Regional Hub**: Ahmedabad HQ\n- **Top Evaluation Officer**: Diana Chen (CHRO) with a rating index of 4.88/5.0.`;
+      } else if (q.includes('it') || q.includes('infrastructure') || q.includes('server')) {
+        msg = `The IT Sector performance remains stellar. General Uptime is at **99.98%** against a 99.95% statutory target. The lead architect Aditya Rao has sealed all security SLAs.`;
+      } else if (q.includes('count') || q.includes('number') || q.includes('kpi')) {
+        msg = `Vanguard is currently tracking **${kpiConfigs.length} general strategic targets** with a combined aggregate weight index of **100%**. There is currently **1 target awaiting cabinet vote**.`;
+      } else {
+        msg = `General Secretariat Assessment: The July 2026 statutory audit models confirm Vanguard is functioning at 94.2% general compliance across all regional offices. No severe cryptographic bottlenecks detected. Please query specific sector indicators for deeper analysis.`;
+      }
+      return msg;
+    }
+
+    // --- NOTIFICATIONS TAB ---
+    function renderNotifications() {
+      // Set count counters
+      document.getElementById('notif-cnt-all').innerText = notificationsList.length;
+      document.getElementById('notif-cnt-critical').innerText = notificationsList.filter(n => n.severity === 'high').length;
+      document.getElementById('notif-cnt-pending').innerText = notificationsList.filter(n => n.category === 'pending').length;
+      document.getElementById('notif-cnt-target').innerText = notificationsList.filter(n => n.category === 'target').length;
+
+      // Filter styling
+      const buttons = ['all', 'critical', 'pending', 'target'];
+      buttons.forEach(b => {
+        const btn = document.getElementById(`btn-notif-${b}`);
+        if (btn) {
+          const active = currentNotifFilter === b;
+          btn.className = `p-3 rounded-xl border text-left font-semibold text-xs flex justify-between items-center cursor-pointer ${active ? 'bg-emerald-500/10 text-white border-emerald-500/20' : 'bg-white/5 border-white/8 text-slate-300 hover:bg-white/10'}`;
+        }
+      });
+
+      // Filter list
+      let filtered = notificationsList;
+      if (currentNotifFilter === 'critical') filtered = notificationsList.filter(n => n.severity === 'high');
+      else if (currentNotifFilter !== 'all') filtered = notificationsList.filter(n => n.category === currentNotifFilter);
+
+      const listContainer = document.getElementById('notifications-list-container');
+      if (filtered.length === 0) {
+        listContainer.innerHTML = `<div class="text-center py-8 text-slate-500 text-xs font-mono">No notifications found in this alert ledger.</div>`;
+        return;
+      }
+
+      listContainer.innerHTML = filtered.map(n => {
+        const isHigh = n.severity === 'high';
+        const isUnread = n.status === 'unread';
+        const flagColor = isHigh ? 'bg-rose-500/15 text-rose-400 border border-rose-500/20' : 'bg-white/5 text-slate-400 border border-white/10';
+        
+        return `
+          <div class="p-4 rounded-xl border border-white/5 bg-slate-900/40 flex flex-col sm:flex-row sm:items-center justify-between gap-4 text-xs hover:bg-white/2 transition-all relative ${isUnread ? 'ring-1 ring-emerald-500/20' : ''}">
+            <div class="space-y-1">
+              <div class="flex items-center gap-2">
+                ${isUnread ? '<span class="w-2 h-2 rounded-full bg-emerald-400 shrink-0"></span>' : ''}
+                <span class="font-bold text-white">${n.title}</span>
+                <span class="text-[9px] font-mono text-slate-500">${n.timestamp}</span>
+              </div>
+              <p class="text-slate-300">${n.message}</p>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <span class="text-[9px] font-mono font-bold uppercase px-2 py-0.5 rounded ${flagColor}">${n.severity}</span>
+              ${n.action ? `
+                <button onclick="approveNotifKpi('${n.id}', '${n.targetId}')" class="px-3 py-1 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-[10px] rounded-lg transition-all border-none cursor-pointer">Approve</button>
+              ` : ''}
+              <button onclick="dismissNotification('${n.id}')" class="p-1 text-slate-500 hover:text-white border-none bg-transparent cursor-pointer"><i data-lucide="x" class="w-4 h-4"></i></button>
+            </div>
+          </div>
+        `;
+      }).join('');
+      lucide.createIcons();
+    }
+
+    window.filterNotifications = (category) => {
+      currentNotifFilter = category;
+      renderNotifications();
+    };
+
+    window.dismissNotification = (id) => {
+      const idx = notificationsList.findIndex(n => n.id === id);
+      if (idx !== -1) {
+        notificationsList.splice(idx, 1);
+        renderNotifications();
+      }
+    };
+
+    window.dismissAllNotifications = () => {
+      notificationsList.length = 0;
+      addLog('All operational pocket notifications cleared from console.', 'system', 'low');
+      renderNotifications();
+    };
+
+    window.approveNotifKpi = (notifId, kpiId) => {
+      approveKpi(kpiId);
+      dismissNotification(notifId);
+    };
+
+    // --- LEADERBOARD TAB ---
+    function renderLeaderboard() {
+      // Top Departments
+      const depts = [
+        { name: 'IT Infrastructure', score: '99.98%', metric: 'Server SLA Uptime' },
+        { name: 'Human Resources', score: '94.5%', metric: 'Staff Deployment Index' },
+        { name: 'Finance & Accounts', score: '91.2%', metric: 'Budget Compliance' }
+      ];
+      document.getElementById('lead-dept-list').innerHTML = depts.map((d, i) => `
+        <div class="flex items-center justify-between p-2.5 bg-white/2 rounded-xl border border-white/5">
+          <div class="flex items-center gap-3">
+            <span class="text-xs font-mono font-bold text-amber-400">#${i + 1}</span>
+            <div>
+              <h5 class="text-xs font-bold text-white">${d.name}</h5>
+              <p class="text-[9px] text-slate-400">${d.metric}</p>
+            </div>
+          </div>
+          <span class="text-xs font-mono font-bold text-emerald-400">${d.score}</span>
+        </div>
+      `).join('');
+
+      // Top Regions
+      const regions = [
+        { name: 'Ahmedabad HQ', compliance: '94.2%', driver: 'Direct Secretariat supervision' },
+        { name: 'Region West', compliance: '91.8%', driver: 'Mess system digitalization' },
+        { name: 'Region South', compliance: '90.5%', driver: 'Liaison office audit' }
+      ];
+      document.getElementById('lead-region-list').innerHTML = regions.map((r, i) => `
+        <div class="flex items-center justify-between p-2.5 bg-white/2 rounded-xl border border-white/5">
+          <div class="flex items-center gap-3">
+            <span class="text-xs font-mono font-bold text-indigo-400">#${i + 1}</span>
+            <div>
+              <h5 class="text-xs font-bold text-white">${r.name}</h5>
+              <p class="text-[9px] text-slate-400">${r.driver}</p>
+            </div>
+          </div>
+          <span class="text-xs font-mono font-bold text-emerald-400">${r.compliance}</span>
+        </div>
+      `).join('');
+
+      // Top Employees
+      const employees = [
+        { name: 'Diana Chen', role: 'CHRO (Administration)', score: '4.88 / 5.0' },
+        { name: 'Amit Patel', role: 'Controller (Finance)', score: '4.74 / 5.0' },
+        { name: 'Aditya Rao', role: 'Lead Architect (IT)', score: '4.70 / 5.0' }
+      ];
+      document.getElementById('lead-employee-list').innerHTML = employees.map((e, i) => `
+        <div class="flex items-center justify-between p-2.5 bg-white/2 rounded-xl border border-white/5">
+          <div class="flex items-center gap-3">
+            <span class="text-xs font-mono font-bold text-emerald-400">#${i + 1}</span>
+            <div>
+              <h5 class="text-xs font-bold text-white">${e.name}</h5>
+              <p class="text-[9px] text-slate-400">${e.role}</p>
+            </div>
+          </div>
+          <span class="text-xs font-mono font-bold text-white">${e.score}</span>
+        </div>
+      `).join('');
+
+      // Rankings Index table
+      const list = DEPARTMENTS.map((d, idx) => ({
+        name: d,
+        score: 95.8 - (idx * 1.5) - (d.length % 3),
+        staff: 12 + (idx * 4),
+        status: idx < 3 ? 'Green' : idx < 10 ? 'Amber' : 'Red'
+      }));
+
+      document.getElementById('lead-ranking-table-body').innerHTML = list.map((item, idx) => {
+        const flag = item.status === 'Green' ? 'bg-emerald-500/15 text-emerald-400' : item.status === 'Amber' ? 'bg-amber-500/15 text-amber-400' : 'bg-rose-500/15 text-rose-400';
+        return `
+          <tr class="hover:bg-white/2">
+            <td class="p-3 text-slate-400 font-bold">${idx + 1}</td>
+            <td class="p-3 text-white font-semibold">${item.name} Sector</td>
+            <td class="p-3 text-emerald-400 font-bold">${item.score.toFixed(1)}%</td>
+            <td class="p-3 text-slate-300">${item.staff} Officers</td>
+            <td class="p-3"><span class="px-2 py-0.5 rounded text-[9px] font-bold ${flag}">${item.status.toUpperCase()}</span></td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    // --- MOBILE VIEW TAB (SMARTPHONE SIMULATOR) ---
+    function renderMobileView() {
+      const viewport = document.getElementById('mobile-viewport');
+
+      // Update bottom tab highlights
+      const screens = ['dashboard', 'quickentry', 'alerts', 'profile'];
+      screens.forEach(s => {
+        const btn = document.getElementById(`m-btn-${s}`);
+        if (btn) {
+          btn.className = `flex flex-col items-center justify-center border-none bg-transparent cursor-pointer ${activeMobileScreen === s ? 'text-emerald-400' : 'text-slate-400 hover:text-white'}`;
+        }
+      });
+
+      if (activeMobileScreen === 'dashboard') {
+        viewport.innerHTML = `
+          <!-- Welcome header -->
+          <div class="flex items-center justify-between border-b border-white/5 pb-2">
+            <div>
+              <p class="text-[9px] text-slate-400 uppercase tracking-widest font-mono">Welcome Officer</p>
+              <h4 class="text-xs font-bold text-white">Dr. Shreya Iyer</h4>
+            </div>
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+          </div>
+
+          <!-- Summarized Cards -->
+          <div class="p-4 rounded-2xl bg-white/5 border border-white/8 space-y-2">
+            <span class="text-[9px] font-mono text-slate-400 uppercase">General Compliance SLA</span>
+            <p class="text-lg font-mono font-bold text-white">94.2%</p>
+            <div class="w-full bg-white/5 rounded-full h-1"><div class="bg-emerald-500 h-1 rounded-full" style="width: 94%"></div></div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div class="p-3.5 rounded-xl bg-white/2 border border-white/5">
+              <span class="text-[8px] text-slate-400 uppercase">Q2 Expenses</span>
+              <p class="text-xs font-bold font-mono text-rose-400">$845k</p>
+            </div>
+            <div class="p-3.5 rounded-xl bg-white/2 border border-white/5">
+              <span class="text-[8px] text-slate-400 uppercase">Server SLA</span>
+              <p class="text-xs font-bold font-mono text-emerald-400">99.9%</p>
+            </div>
+          </div>
+
+          <!-- My Performance -->
+          <div class="p-4 rounded-xl border border-emerald-500/10 bg-emerald-500/5 space-y-1.5">
+            <div class="flex justify-between items-center text-[9px] font-mono">
+              <span class="font-bold text-emerald-400 uppercase">Cabinet Audit Rating</span>
+              <span class="bg-emerald-500/10 px-2 py-0.5 rounded">4.88 / 5</span>
+            </div>
+            <p class="text-[10px] text-slate-300">Your registered sector accounts are fully balanced. 100% compliant with GAAP ledger standards.</p>
+          </div>
+        `;
+      } else if (activeMobileScreen === 'quickentry') {
+        viewport.innerHTML = `
+          <h4 class="text-xs font-bold text-white border-b border-white/5 pb-2">Quick KPI Diagnostic Entry</h4>
+          <form id="m-quick-form" class="space-y-4 text-xs pt-1">
+            <div>
+              <label class="block text-[9px] font-mono uppercase text-slate-400 mb-1">Target Metric Sector</label>
+              <select id="m-target-kpi" class="w-full border border-white/10 rounded-xl p-2 bg-slate-900 text-white font-mono focus:outline-none">
+                <option value="mrr">Monthly Recurring Revenue</option>
+                <option value="cac">Customer Acquisition Cost</option>
+                <option value="ltv">Customer Lifetime Value</option>
+                <option value="nps">Net Promoter Score</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-[9px] font-mono uppercase text-slate-400 mb-1">Audited Actual Value</label>
+              <input type="number" id="m-kpi-value" required placeholder="e.g. 15000" class="w-full border border-white/10 rounded-xl p-2 bg-slate-900 text-white font-mono focus:outline-none">
+            </div>
+            <button type="submit" class="w-full py-2 bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-bold rounded-xl border-none cursor-pointer">Submit Record to Ledger</button>
+          </form>
+        `;
+
+        document.getElementById('m-quick-form').addEventListener('submit', (e) => {
+          e.preventDefault();
+          const kpiId = document.getElementById('m-target-kpi').value;
+          const val = Number(document.getElementById('m-kpi-value').value);
+          
+          const targetKpiObj = rawKpis.find(k => k.id === kpiId);
+          if (targetKpiObj) {
+            targetKpiObj.val = val;
+            addLog(`Mobile KPI log entry recorded: "${targetKpiObj.label}" set to ${val}${targetKpiObj.unit}.`, 'system', 'medium');
+            alert(`SLA Ledger synchronized successfully: ${targetKpiObj.label} updated to ${val}${targetKpiObj.unit}.`);
+            switchMobileScreen('dashboard');
+          }
+        });
+      } else if (activeMobileScreen === 'alerts') {
+        viewport.innerHTML = `
+          <h4 class="text-xs font-bold text-white border-b border-white/5 pb-2">Active Mobile Alerts</h4>
+          <div class="space-y-2.5">
+            ${notificationsList.slice(0, 4).map(n => `
+              <div class="p-3 rounded-xl bg-slate-900/60 border border-white/5 space-y-1">
+                <div class="flex justify-between items-center text-[8px] font-mono">
+                  <span class="${n.severity === 'high' ? 'text-rose-400' : 'text-slate-400'} uppercase font-bold">${n.title}</span>
+                  <span>${n.timestamp}</span>
+                </div>
+                <p class="text-[10px] text-slate-300 leading-snug">${n.message}</p>
+              </div>
+            `).join('')}
+          </div>
+        `;
+      } else if (activeMobileScreen === 'profile') {
+        viewport.innerHTML = `
+          <div class="text-center space-y-3 py-4">
+            <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100" class="w-16 h-16 rounded-full mx-auto object-cover ring-2 ring-emerald-500/20" alt="avatar">
+            <div>
+              <h4 class="text-xs font-bold text-white">Dr. Shreya Iyer</h4>
+              <p class="text-[9px] text-slate-400 font-mono">Secretary General (CEO)</p>
+            </div>
+            <span class="inline-block px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-400 text-[9px] font-mono font-bold border border-emerald-500/20">LEVEL 4 CLEARANCE</span>
+            <div class="pt-4 border-t border-white/5 w-full text-left space-y-2 text-[10px] text-slate-300 font-mono">
+              <div class="flex justify-between"><span>Authority:</span> <span class="text-white">Cabinet Exec</span></div>
+              <div class="flex justify-between"><span>Audited files:</span> <span class="text-white">1,240 records</span></div>
+              <div class="flex justify-between"><span>Last Signature:</span> <span class="text-emerald-400 font-bold">JULY SEAL</span></div>
+            </div>
+          </div>
+        `;
+      }
+
+      lucide.createIcons();
+    }
+
+    window.switchMobileScreen = (screenId) => {
+      activeMobileScreen = screenId;
+      renderMobileView();
+    };
+
+    // --- EVENT ATTACHMENTS & FORMS ---
+    document.addEventListener('DOMContentLoaded', () => {
+      // Setup default screen and toggle SVGs
+      lucide.createIcons();
+
+      // Login form validation
+      document.getElementById('login-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const em = document.getElementById('login-email').value;
+        const pw = document.getElementById('login-password').value;
+        const btn = document.getElementById('login-submit-btn');
+
+        if (em === 'ceo@vanguard.com' && pw === 'vanguard2026') {
+          btn.innerHTML = `<span class="animate-spin mr-2">&#9696;</span> Verifying credentials...`;
+          setTimeout(() => {
+            currentUser = { email: em, name: 'Dr. Shreya Iyer', role: 'Secretary General' };
+            document.getElementById('login-screen').classList.add('hidden');
+            document.getElementById('main-workspace').classList.remove('hidden');
+            initSidebar();
+            switchTab('overview');
+          }, 800);
+        } else {
+          document.getElementById('login-error').classList.remove('hidden');
+        }
+      });
+
+      // Password visibility toggle
+      document.getElementById('toggle-password').addEventListener('click', () => {
+        const pin = document.getElementById('login-password');
+        const icon = document.getElementById('password-icon');
+        if (pin.type === 'password') {
+          pin.type = 'text';
+          icon.setAttribute('data-lucide', 'eye-off');
+        } else {
+          pin.type = 'password';
+          icon.setAttribute('data-lucide', 'eye');
+        }
+        lucide.createIcons();
+      });
+
+      // Slide over Scenario Panel trigger
+      document.getElementById('trigger-scenario-btn').addEventListener('click', () => {
+        document.getElementById('scenario-panel').classList.toggle('hidden');
+      });
+      document.getElementById('close-scenario-btn').addEventListener('click', () => {
+        document.getElementById('scenario-panel').classList.add('hidden');
+      });
+
+      // Sidebar Toggle Collapsible behavior
+      const sidebarToggleBtn = document.getElementById('sidebar-toggle');
+      if (sidebarToggleBtn) {
+        sidebarToggleBtn.addEventListener('click', () => {
+          const sidebar = document.getElementById('sidebar');
+          sidebar.classList.toggle('sidebar-collapsed');
+          addLog('Navigation panel collapse toggled.', 'system', 'low');
+        });
+      }
+
+      // Help / Support Documentation Modal Trigger
+      const triggerHelpBtn = document.getElementById('trigger-help-btn');
+      const closeHelpBtn = document.getElementById('close-help-btn');
+      const helpModal = document.getElementById('help-modal');
+      if (triggerHelpBtn && closeHelpBtn && helpModal) {
+        triggerHelpBtn.addEventListener('click', () => {
+          helpModal.classList.remove('hidden');
+          addLog('General administrative system documentation accessed.', 'system', 'low');
+        });
+        closeHelpBtn.addEventListener('click', () => {
+          helpModal.classList.add('hidden');
+        });
+        helpModal.addEventListener('click', (e) => {
+          if (e.target === helpModal) {
+            helpModal.classList.add('hidden');
+          }
+        });
+      }
+
+      // Scenario Multiplier adjustment update
+      document.getElementById('scenario-multiplier').addEventListener('input', (e) => {
+        document.getElementById('scenario-val-display').innerText = `${e.target.value}x (${e.target.value === '1.0' ? 'Baseline' : 'Adjusted'})`;
+      });
+
+      document.getElementById('apply-scenario-btn').addEventListener('click', () => {
+        activeMultiplier = Number(document.getElementById('scenario-multiplier').value);
+        activeTargetKpi = document.getElementById('scenario-target').value;
+        addLog(`CEO simulated strategic multiplier target change: set ${activeTargetKpi.toUpperCase()} offset to ${activeMultiplier}x.`, 'strategic', 'medium');
+        document.getElementById('scenario-panel').classList.add('hidden');
+        if (activeTab === 'overview') renderOverviewCockpit();
+      });
+
+      // Health Check trigger
+      const healthBtn = document.getElementById('trigger-health-btn');
+      if (healthBtn) {
+        healthBtn.addEventListener('click', () => {
+          addLog('System health ping check authorized: 100% operational baseline audited.', 'system', 'low');
+          alert('Systems Diagnostic: All secure local databases and visual parameters are 100% healthy.');
+        });
+      }
+
+      // Logout session Purge
+      document.getElementById('logout-btn').addEventListener('click', () => {
+        currentUser = null;
+        document.getElementById('main-workspace').classList.add('hidden');
+        document.getElementById('login-screen').classList.remove('hidden');
+        document.getElementById('login-form').reset();
+        document.getElementById('login-error').classList.add('hidden');
+        document.getElementById('login-submit-btn').innerHTML = `Authorize Session <i data-lucide="chevron-right" class="w-4 h-4"></i>`;
+        lucide.createIcons();
+      });
+
+      // Audit logs search
+      document.getElementById('log-search').addEventListener('input', renderLogs);
+      document.getElementById('clear-logs-btn').addEventListener('click', () => {
+        if (confirm('Clear entire local log ledger?')) {
+          logs.length = 0;
+          addLog('Corporate activity audit trail log reset. System ledger initialized.', 'system', 'high');
+          renderLogs();
+        }
+      });
+      document.getElementById('export-logs-btn').addEventListener('click', () => {
+        const blob = new Blob([JSON.stringify(logs, null, 2)], { type: 'application/json' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = `Vanguard_Audit_Trail_${Date.now()}.json`;
+        a.click();
+      });
+
+      // Board comments submit
+      document.getElementById('board-comment-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const inp = document.getElementById('board-comment-text');
+        boardComments.unshift({ author: 'Dr. Shreya Iyer (General Assembly)', text: inp.value, time: 'Just now' });
+        addLog(`Observation note posted on assembly dossier: "${inp.value.substring(0, 40)}..."`, 'board', 'low');
+        inp.value = '';
+        renderMonthlyReview();
+      });
+
+      // Seal monthly boardroom review
+      document.getElementById('seal-review-btn').addEventListener('click', () => {
+        boardReviewSigned = true;
+        addLog(`Monthly Performance review sealed and cryptographic sign checks finalized. ID: SHA-VNG-${Date.now() % 1000000}`, 'board', 'high');
+        alert('Dossier audit closed. Digital cryptographic ledger has been successfully updated.');
+        renderMonthlyReview();
+      });
+
+      // Department commentary Form
+      document.getElementById('dept-comment-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const inp = document.getElementById('dept-comment-text');
+        addLog(`Departmental appraisal commentary noted: "${inp.value.substring(0, 40)}..."`, 'strategic', 'low');
+        inp.value = '';
+        alert('Stakeholder appraisal commentary successfully recorded.');
+      });
+
+      // Add objective modal alignment
+      document.getElementById('add-obj-btn').addEventListener('click', () => {
+        const title = prompt('Enter Strategic Objective Alignment Label:');
+        if (title) {
+          strategicObjectives.push({ id: `obj-${Date.now()}`, title, owner: 'Diana Chen (CHRO)', progress: 20, status: 'on-track', dueDate: '2026-12-31' });
+          addLog(`Strategic Objective roadmap updated: "${title}" registered under General Secretariat.`, 'strategic', 'medium');
+          renderStrategy();
+        }
+      });
+
+      // Add KPI Config Modal alignment
+      document.getElementById('add-kpi-btn').addEventListener('click', () => {
+        const s = document.getElementById('form-kpi-dept');
+        s.innerHTML = DEPARTMENTS.map(d => `<option value="${d}">${d}</option>`).join('');
+        document.getElementById('kpi-modal').classList.remove('hidden');
+      });
+      document.getElementById('close-kpi-modal').addEventListener('click', () => {
+        document.getElementById('kpi-modal').classList.add('hidden');
+      });
+      document.getElementById('kpi-modal-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const name = document.getElementById('form-kpi-name').value;
+        const dept = document.getElementById('form-kpi-dept').value;
+        const owner = document.getElementById('form-kpi-owner').value;
+        const formula = document.getElementById('form-kpi-formula').value;
+        const target = document.getElementById('form-kpi-target').value;
+        const weight = Number(document.getElementById('form-kpi-weight').value);
+
+        kpiConfigs.push({ id: `cfg-${Date.now()}`, name, department: dept, owner, formula, target, weightage: weight, status: 'Draft' });
+        addLog(`New KPI Configuration drafted: "${name}" registered for ${dept}.`, 'strategic', 'medium');
+        document.getElementById('kpi-modal').classList.add('hidden');
+        document.getElementById('kpi-modal-form').reset();
+        renderKPIMgmt();
+      });
+
+      // KPI search filter attachment
+      document.getElementById('kpi-cfg-search').addEventListener('input', renderKPIList);
+
+      // Direct Command quick dispatch
+      document.getElementById('lead-ping-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const val = document.getElementById('lead-ping-text').value;
+        addLog(`Leadership mandate dispatched to command cycle: "${val.substring(0, 45)}..."`, 'board', 'medium');
+        document.getElementById('lead-ping-text').value = '';
+        alert('Command dispatched successfully. Pings logged in audit trail.');
+      });
+
+      // Dispatch board directive
+      document.getElementById('directive-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const title = document.getElementById('directive-title').value;
+        const dept = document.getElementById('directive-dept').value;
+        const urgency = document.getElementById('directive-severity').value;
+        addLog(`CEO directive dispatched to sector ${dept}: "${title}"`, 'board', urgency);
+        document.getElementById('directive-title').value = '';
+        alert(`Strategic Directive Memo: "${title}" published.`);
+      });
+
+      // AI Insights chatbot submit
+      document.getElementById('ai-chat-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const inp = document.getElementById('ai-chat-input');
+        const query = inp.value;
+        if (!query.trim()) return;
+
+        const chatBox = document.getElementById('ai-chat-messages');
+
+        // Append user query
+        chatBox.innerHTML += `
+          <div class="flex gap-2 justify-end mt-2">
+            <div class="bg-indigo-600/30 p-2.5 rounded-xl max-w-sm text-xs text-slate-100">
+              ${query}
+            </div>
+            <div class="w-6 h-6 rounded-lg bg-indigo-500/20 flex items-center justify-center shrink-0"><i data-lucide="user" class="w-3.5 h-3.5 text-indigo-400"></i></div>
+          </div>
+        `;
+        inp.value = '';
+        chatBox.scrollTop = chatBox.scrollHeight;
+        lucide.createIcons();
+
+        // Simulate typing delay
+        setTimeout(() => {
+          const reply = generateAiSmartReply(query);
+          chatBox.innerHTML += `
+            <div class="flex gap-2 mt-2">
+              <div class="w-6 h-6 rounded-lg bg-emerald-500/20 flex items-center justify-center shrink-0"><i data-lucide="sparkles" class="w-3.5 h-3.5 text-emerald-400"></i></div>
+              <div class="bg-white/5 p-2.5 rounded-xl max-w-sm text-xs text-slate-300">
+                ${reply}
+              </div>
+            </div>
+          `;
+          chatBox.scrollTop = chatBox.scrollHeight;
+          lucide.createIcons();
+        }, 500);
+      });
+    });
+  </script>
+</body>
+</html>
